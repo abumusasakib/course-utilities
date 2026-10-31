@@ -1,0 +1,12 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "    n2m.add_argument(\"--db-path\", default=\"/opt/memos/data/memos_prod.db\", help=\"Path to memos_prod.db on Orange Pi\")\n\n    # Subcommand: local-to-memos",
+    "replacement": "    n2m.add_argument(\"--db-path\", default=\"/opt/memos/data/memos_prod.db\", help=\"Path to memos_prod.db on Orange Pi\")\n    n2m.add_argument(\"--memos-url\", default=os.getenv(\"MEMOS_URL\", \"http://100.115.216.109:5230\"), help=\"Memos REST API URL\")\n    n2m.add_argument(\"--memos-token\", default=os.getenv(\"MEMOS_TOKEN\", \"\"), help=\"Memos PAT token\")\n\n    # Subcommand: local-to-memos"
+  },
+  {
+    "action": "replace_snippet",
+    "target": "    elif args.command == \"note-to-memos\":\n        sync_single_note_to_memos_ssh(\n            file_path=args.file,\n            tags=args.tags,\n            title=args.title,\n            memo_id=args.memo_id,\n            ssh_host=args.ssh_host,\n            ssh_user=args.ssh_user,\n            ssh_key=args.ssh_key,\n            remote_db=args.db_path\n        )",
+    "replacement": "    elif args.command == \"note-to-memos\":\n        sync_single_note_to_memos_ssh(\n            file_path=args.file,\n            tags=args.tags,\n            title=args.title,\n            memo_id=args.memo_id,\n            ssh_host=args.ssh_host,\n            ssh_user=args.ssh_user,\n            ssh_key=args.ssh_key,\n            remote_db=args.db_path,\n            memos_url=args.memos_url,\n            memos_token=args.memos_token\n        )"
+  }
+]

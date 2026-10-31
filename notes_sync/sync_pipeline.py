@@ -406,6 +406,8 @@ def main():
     n2m.add_argument("--ssh-user", default="root", help="SSH username")
     n2m.add_argument("--ssh-key", default=os.path.expanduser("~/.ssh/id_ed25519"), help="Path to SSH key")
     n2m.add_argument("--db-path", default="/opt/memos/data/memos_prod.db", help="Path to memos_prod.db on Orange Pi")
+    n2m.add_argument("--memos-url", default=os.getenv("MEMOS_URL", "http://100.115.216.109:5230"), help="Memos REST API URL")
+    n2m.add_argument("--memos-token", default=os.getenv("MEMOS_TOKEN", ""), help="Memos PAT token")
 
     # Subcommand: local-to-memos
     l2m = subparsers.add_parser("local-to-memos", help="Sync local markdown files to Memos")
@@ -440,7 +442,9 @@ def main():
             ssh_host=args.ssh_host,
             ssh_user=args.ssh_user,
             ssh_key=args.ssh_key,
-            remote_db=args.db_path
+            remote_db=args.db_path,
+            memos_url=args.memos_url,
+            memos_token=args.memos_token
         )
 
     elif args.command == "local-to-inkstone":
