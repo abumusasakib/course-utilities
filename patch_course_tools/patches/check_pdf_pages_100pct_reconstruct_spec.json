@@ -1,0 +1,9 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "import fitz  # PyMuPDF",
+    "target_fallback": "",
+    "file": "check_pdf_pages_100pct_full.py",
+    "check_snippet": "import fitz  # PyMuPDF"
+  }
+]

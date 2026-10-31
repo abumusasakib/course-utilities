@@ -1,0 +1,9 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "from __future__ import annotations",
+    "target_fallback": "",
+    "file": "md_to_docx_100pct_full.py",
+    "check_snippet": "from __future__ import annotations"
+  }
+]

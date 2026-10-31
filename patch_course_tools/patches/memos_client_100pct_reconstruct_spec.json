@@ -1,0 +1,9 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "#!/usr/bin/env python3",
+    "target_fallback": "",
+    "file": "memos_client_100pct_full.py",
+    "check_snippet": "#!/usr/bin/env python3"
+  }
+]

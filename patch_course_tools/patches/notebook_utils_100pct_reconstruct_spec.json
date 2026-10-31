@@ -1,0 +1,9 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "\"\"\"",
+    "target_fallback": "",
+    "file": "notebook_utils_100pct_full.py",
+    "check_snippet": "\"\"\""
+  }
+]

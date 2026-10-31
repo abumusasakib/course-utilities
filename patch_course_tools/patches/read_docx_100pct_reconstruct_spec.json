@@ -1,0 +1,9 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "import zipfile",
+    "target_fallback": "",
+    "file": "read_docx_100pct_full.py",
+    "check_snippet": "import zipfile"
+  }
+]

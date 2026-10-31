@@ -1,0 +1,9 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "import xml.etree.ElementTree as ET",
+    "target_fallback": "",
+    "file": "read_slides_100pct_full.py",
+    "check_snippet": "import xml.etree.ElementTree as ET"
+  }
+]
