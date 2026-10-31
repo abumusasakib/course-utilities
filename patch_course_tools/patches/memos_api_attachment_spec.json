@@ -1,0 +1,9 @@
+[
+  {
+    "action": "insert",
+    "target": "class MemosSQLite:",
+    "position": "before",
+    "code": "    def list_attachments(self) -> List[Dict[str, Any]]:\n        res = self._request(\"/api/v1/attachments\")\n        return res.get(\"attachments\", [])\n\n    def upload_attachment(self, file_path: str, filename: Optional[str] = None) -> Dict[str, Any]:\n        import mimetypes, base64\n        fname = filename or os.path.basename(file_path)\n        mime, _ = mimetypes.guess_type(fname)\n        if not mime:\n            mime = \"image/png\" if fname.lower().endswith(\".png\") else (\"image/jpeg\" if fname.lower().endswith((\".jpg\", \".jpeg\")) else \"application/octet-stream\")\n        with open(file_path, \"rb\") as f:\n            raw_bytes = f.read()\n        b64_data = base64.b64encode(raw_bytes).decode(\"utf-8\")\n        payload = {\n            \"spec\": {\n                \"attachment\": {\n                    \"filename\": fname,\n                    \"type\": mime\n                },\n                \"totalSize\": str(len(raw_bytes))\n            },\n            \"writeOffset\": \"0\",\n            \"data\": b64_data,\n            \"finishWrite\": True\n        }\n        return self._request(\"/api/v1/attachments:upload\", method=\"POST\", data=payload)\n\n\n",
+    "check_snippet": "def upload_attachment(self"
+  }
+]

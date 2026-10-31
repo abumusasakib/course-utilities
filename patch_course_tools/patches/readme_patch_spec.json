@@ -1,0 +1,9 @@
+[
+  {
+    "action": "insert",
+    "target": "### 4. Convert Markdown to Word Documents",
+    "position": "after",
+    "code": "\n### 5. Universal Course Tools & Script Patcher (`patch_course_tools/patch_course_tool.py`)\n\nA general-purpose code patcher modeled after `VisionXAI-Utilities/patch_notebook`. Can patch, inspect, search, and update any utility, configuration, or Python file.\n\n* **Usage**:\n  * Apply JSON patch spec:\n    `python patch_course_tools/patch_course_tool.py apply-spec --target <file> --spec <spec.json>`\n  * Search code snippets with context:\n    `python patch_course_tools/patch_course_tool.py search --target <file> --query \"my_function\"`\n  * Replace snippet:\n    `python patch_course_tools/patch_course_tool.py replace --target <file> --find \"old_code\" --content \"new_code\"`\n  * Insert code relative to anchor:\n    `python patch_course_tools/patch_course_tool.py insert --target <file> --anchor \"def main():\" --position before --content \"# new comment\"`\n  * Validate syntax:\n    `python patch_course_tools/patch_course_tool.py validate --target <file.py>`\n  * Run preset recipe:\n    `python patch_course_tools/patch_course_tool.py recipe-course-tool`\n",
+    "check_snippet": "### 5. Universal Course Tools & Script Patcher"
+  }
+]

@@ -1,0 +1,16 @@
+% Minimal shim, not the real `soul` package.
+%
+% The real CTAN `soul` package isn't installed in this machine's BasicTeX
+% setup, and pandoc's LaTeX template unconditionally emits \usepackage{soul}
+% whenever a source document uses markdown strikethrough (double-tilde
+% syntax) -- there's no pandoc flag to suppress or redirect that. This shim
+% satisfies just the one soul command pandoc actually calls, for
+% strikethrough, by delegating to ulem's underlying command, which IS
+% installed. It does not provide any of soul's other real commands
+% (letterspacing, highlighting, hyphenatable underline, etc.) -- if a
+% document ever needs those, install the real soul package instead of
+% extending this shim.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{soul}[2026/01/01 minimal strikethrough-only shim]
+\RequirePackage[normalem]{ulem}
+\providecommand{\st}[1]{\sout{#1}}

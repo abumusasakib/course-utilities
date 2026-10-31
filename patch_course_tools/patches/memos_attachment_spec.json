@@ -1,0 +1,9 @@
+[
+  {
+    "action": "insert",
+    "target": "    def add_tags(self, match_substring: str, tags: str) -> int:",
+    "position": "before",
+    "code": "    def insert_attachment(self, filename: str, file_bytes: bytes, mime_type: str = \"image/png\", memo_id: Optional[int] = None, creator_id: int = 1) -> str:\n        \"\"\"Insert binary attachment directly into SQLite attachment table.\"\"\"\n        uid = uuid.uuid4().hex[:16]\n        now = int(time.time())\n        size = len(file_bytes)\n        with self._get_conn() as conn:\n            cur = conn.cursor()\n            cur.execute(\"\"\"\n                INSERT INTO attachment (\n                    uid, creator_id, created_ts, updated_ts, filename,\n                    blob, type, size, memo_id, storage_type, reference, payload\n                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '{}')\n            \"\"\", (uid, creator_id, now, now, filename, file_bytes, mime_type, size, memo_id))\n            conn.commit()\n        return uid\n\n",
+    "check_snippet": "def insert_attachment(self"
+  }
+]

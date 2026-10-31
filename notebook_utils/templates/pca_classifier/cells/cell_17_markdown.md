@@ -1,0 +1,2 @@
+## 9. Model Comparison & Summary Export
+We compile our baseline and PCA-reduced classifier metrics into a single comparison DataFrame and save it as a CSV. This summary allows us to quantify accuracy and latency trade-offs.

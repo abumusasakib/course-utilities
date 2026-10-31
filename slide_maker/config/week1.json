@@ -1,0 +1,91 @@
+{
+  "course_title": "CSE 201: Discrete Mathematics",
+  "course_subtitle": "Week 1: Propositional Logic, Logic Gates, and Equivalences\nBased on Rosen, 8th Edition",
+  "output_file": "d:/courses/cse201/Week1_DiscreteMath_Slides.pptx",
+  "slides_data": [
+    {
+      "title": "What is a Proposition?",
+      "paragraphs": [
+        {"text": "A proposition is a declarative sentence that is either TRUE or FALSE, but not both.", "level": 0},
+        {"text": "Examples:", "level": 1},
+        {"text": "- 'Dhaka is the capital of Bangladesh.' (True)", "level": 2},
+        {"text": "- '1 + 1 = 3' (False)", "level": 2},
+        {"text": "Non-examples (Not propositions):", "level": 1},
+        {"text": "- 'What time is it?' (Question)", "level": 2},
+        {"text": "- 'x + 1 = 2' (Variable depends on x)", "level": 2}
+      ]
+    },
+    {
+      "title": "Logical Operators (Connectives)",
+      "paragraphs": [
+        {"text": "Used to form compound propositions:", "level": 0},
+        {"text": "Negation (¬p): NOT p", "level": 1},
+        {"text": "Conjunction (p ∧ q): p AND q (Both must be true)", "level": 1},
+        {"text": "Disjunction (p ∨ q): p OR q (At least one is true)", "level": 1},
+        {"text": "Exclusive OR (p ⊕ q): p XOR q (Exactly one is true)", "level": 1}
+      ]
+    },
+    {
+      "title": "Conditional Statements (p → q)",
+      "paragraphs": [
+        {"text": "The statement 'If p, then q'.", "level": 0},
+        {"text": "p = Hypothesis (Antecedent), q = Conclusion (Consequent)", "level": 1},
+        {"text": "Truth Value: ONLY FALSE when p is True and q is False.", "level": 1},
+        {"text": "Example: 'If you get 90%, you get an A.'", "level": 1}
+      ]
+    },
+    {
+      "title": "Truth Tables",
+      "paragraphs": [
+        {"text": "A table used to display the truth values of compound propositions.", "level": 0},
+        {"text": "Rows required: 2^n (where n is the number of variables)", "level": 1},
+        {"text": "Example for p → q:", "level": 1},
+        {"text": "p | q | p → q\nT | T | T\nT | F | F\nF | T | T\nF | F | T", "level": 2}
+      ]
+    },
+    {
+      "title": "Applications: Logic Gates",
+      "paragraphs": [
+        {"text": "Logic is used to design digital circuits using gates:", "level": 0},
+        {"text": "Inverter (NOT gate): Negates the input.", "level": 1},
+        {"text": "AND gate: Outputs 1 only if both inputs are 1.", "level": 1},
+        {"text": "OR gate: Outputs 1 if at least one input is 1.", "level": 1}
+      ]
+    },
+    {
+      "title": "Propositional Equivalences",
+      "paragraphs": [
+        {"text": "Classifying Compound Propositions:", "level": 0},
+        {"text": "Tautology: Always True (e.g., p ∨ ¬p)", "level": 1},
+        {"text": "Contradiction: Always False (e.g., p ∧ ¬p)", "level": 1},
+        {"text": "Contingency: Neither a tautology nor a contradiction", "level": 1}
+      ]
+    },
+    {
+      "title": "Logical Equivalence (≡)",
+      "paragraphs": [
+        {"text": "Two propositions are logically equivalent if they have the same truth values in all possible cases.", "level": 0},
+        {"text": "Notation: p ≡ q or p ⇔ q", "level": 1},
+        {"text": "Example: De Morgan's Laws", "level": 1},
+        {"text": "¬(p ∧ q) ≡ ¬p ∨ ¬q", "level": 2},
+        {"text": "¬(p ∨ q) ≡ ¬p ∧ ¬q", "level": 2}
+      ]
+    },
+    {
+      "title": "Summary of Logical Laws",
+      "paragraphs": [
+        {"text": "Identity Laws: p ∧ T ≡ p, p ∨ F ≡ p", "level": 1},
+        {"text": "Domination Laws: p ∨ T ≡ T, p ∧ F ≡ F", "level": 1},
+        {"text": "Double Negation Law: ¬(¬p) ≡ p", "level": 1},
+        {"text": "Distributive Laws: p ∨ (q ∧ r) ≡ (p ∨ q) ∧ (p ∨ r)", "level": 1}
+      ]
+    },
+    {
+      "title": "References",
+      "paragraphs": [
+        {"text": "Textbook:", "level": 0},
+        {"text": "Rosen, K. H. (2019). Discrete Mathematics and Its Applications (8th ed.). McGraw-Hill Education.", "level": 1}
+      ]
+    }
+  ]
+}

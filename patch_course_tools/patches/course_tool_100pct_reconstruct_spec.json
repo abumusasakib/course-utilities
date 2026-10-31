@@ -1,0 +1,9 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "import argparse",
+    "target_fallback": "",
+    "file": "course_tool_100pct_full.py",
+    "check_snippet": "from patch_course_tools import patch_course_tool, recovery_utils"
+  }
+]

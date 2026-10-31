@@ -1,0 +1,4 @@
+## 3. Suitability Diagnostics (KMO & Bartlett's)
+Before performing dimensionality reduction, we verify that the dataset contains sufficient multicollinearity to warrant linear projection. We compute the Kaiser-Meyer-Olkin (KMO) Measure of Sampling Adequacy and Bartlett's Test of Sphericity, exporting results to JSON.
+- **KMO Index:** Evaluates the ratio of squared correlations to squared partial correlations. An overall KMO index > 0.8 is "meritorious", indicating that the variables share substantial common variance, meaning linear dimension reduction will succeed without losing significant local information.
+- **Bartlett's Sphericity Test:** Tests the null hypothesis $H_0$ that the correlation matrix is an identity matrix (all features are orthogonal and completely uncorrelated). Rejecting $H_0$ ($p < 0.05$) confirms that significant correlations exist and dimension reduction is mathematically viable.

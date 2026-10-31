@@ -1,0 +1,11 @@
+# Plotting runtime comparison
+plt.figure(figsize=(9, 5))
+plt.plot([str(s) for s in thresholds], classic_times, marker='o', color='#e74c3c', linewidth=2, label='Classic Apriori')
+plt.plot([str(s) for s in thresholds], trie_times, marker='s', color='#2980b9', linewidth=2, label='Trie-based Apriori (Bodon)')
+plt.title('Runtime Comparison: Classic Apriori vs. Trie-based Apriori (Retail Dataset)', fontsize=12, fontweight='bold')
+plt.xlabel('Minimum Support Threshold (min_sup)', fontsize=11)
+plt.ylabel('Runtime (ms)', fontsize=11)
+plt.grid(True, linestyle='--', alpha=0.6)
+plt.legend(fontsize=11)
+plt.tight_layout()
+plt.show()

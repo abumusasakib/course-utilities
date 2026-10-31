@@ -1,0 +1,169 @@
+{
+  "metadata": {
+    "kernelspec": {
+      "display_name": "Python 3",
+      "language": "python",
+      "name": "python3"
+    },
+    "language_info": {
+      "codemirror_mode": {
+        "name": "ipython",
+        "version": 3
+      },
+      "file_extension": ".py",
+      "mimetype": "text/x-python",
+      "name": "python",
+      "nbconvert_exporter": "python",
+      "pygments_lexer": "ipython3",
+      "version": "3.8.5"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 2,
+  "cells": [
+    {
+      "file": "cells/cell_00_markdown.md",
+      "cell_type": "markdown"
+    },
+    {
+      "file": "cells/cell_01_markdown.md",
+      "cell_type": "markdown"
+    },
+    {
+      "file": "cells/cell_02_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.076858Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.076858Z",
+          "iopub.status.idle": "2026-10-22T05:28:50.548462Z",
+          "shell.execute_reply": "2026-10-22T05:28:50.547538Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_03_markdown.md",
+      "cell_type": "markdown"
+    },
+    {
+      "file": "cells/cell_04_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.571464Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.570463Z",
+          "iopub.status.idle": "2026-10-22T05:28:50.581146Z",
+          "shell.execute_reply": "2026-10-22T05:28:50.579593Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_05_markdown.md",
+      "cell_type": "markdown"
+    },
+    {
+      "file": "cells/cell_06_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.584204Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.584204Z",
+          "iopub.status.idle": "2026-10-22T05:28:50.627588Z",
+          "shell.execute_reply": "2026-10-22T05:28:50.626569Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_07_markdown.md",
+      "cell_type": "markdown"
+    },
+    {
+      "file": "cells/cell_08_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.630631Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.630631Z",
+          "iopub.status.idle": "2026-10-22T05:28:50.642914Z",
+          "shell.execute_reply": "2026-10-22T05:28:50.641953Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_09_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.645883Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.644972Z",
+          "iopub.status.idle": "2026-10-22T05:28:50.673869Z",
+          "shell.execute_reply": "2026-10-22T05:28:50.673003Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_10_markdown.md",
+      "cell_type": "markdown"
+    },
+    {
+      "file": "cells/cell_11_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.676929Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.676929Z",
+          "iopub.status.idle": "2026-10-22T05:28:50.689356Z",
+          "shell.execute_reply": "2026-10-22T05:28:50.688343Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_12_markdown.md",
+      "cell_type": "markdown"
+    },
+    {
+      "file": "cells/cell_13_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.692359Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.691354Z",
+          "iopub.status.idle": "2026-10-22T05:28:50.705144Z",
+          "shell.execute_reply": "2026-10-22T05:28:50.704132Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_14_markdown.md",
+      "cell_type": "markdown"
+    },
+    {
+      "file": "cells/cell_15_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.708143Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.707151Z",
+          "iopub.status.idle": "2026-10-22T05:28:50.892321Z",
+          "shell.execute_reply": "2026-10-22T05:28:50.891310Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_16_code.py",
+      "cell_type": "code",
+      "metadata": {
+        "execution": {
+          "iopub.execute_input": "2026-10-22T05:28:50.895339Z",
+          "iopub.status.busy": "2026-10-22T05:28:50.895339Z",
+          "iopub.status.idle": "2026-10-22T05:28:51.080288Z",
+          "shell.execute_reply": "2026-10-22T05:28:51.079219Z"
+        }
+      }
+    },
+    {
+      "file": "cells/cell_17_markdown.md",
+      "cell_type": "markdown"
+    }
+  ]
+}

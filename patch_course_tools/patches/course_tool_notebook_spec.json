@@ -1,0 +1,23 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "from notebook_utils.create_notebook import generate_notebook",
+    "target_fallback": "from create_notebook.create_notebook import generate_notebook",
+    "replacement": "from notebook_utils.notebook_utils import generate_notebook, run_notebook",
+    "check_snippet": "from notebook_utils.notebook_utils import generate_notebook, run_notebook"
+  },
+  {
+    "action": "insert",
+    "target": "# create-notebook",
+    "position": "before",
+    "code": "    # run-notebook\n    run_nb_parser = subparsers.add_parser(\"run-notebook\", help=\"Headlessly execute a Jupyter notebook and save output cells\")\n    run_nb_parser.add_argument(\"notebook\", help=\"Path to .ipynb file to execute\")\n    run_nb_parser.add_argument(\"output\", nargs=\"?\", default=None, help=\"Path for executed output file (default: overwrite in place)\")\n    run_nb_parser.add_argument(\"--cwd\", default=None, help=\"Working directory for kernel execution\")\n    run_nb_parser.add_argument(\"--timeout\", type=int, default=600, help=\"Per-cell execution timeout in seconds\")\n",
+    "check_snippet": "run_nb_parser = subparsers.add_parser(\"run-notebook\""
+  },
+  {
+    "action": "insert",
+    "target": "elif args.command == \"create-notebook\":",
+    "position": "before",
+    "code": "    elif args.command == \"run-notebook\":\n        run_notebook(args.notebook, output_path=args.output, working_dir=args.cwd, timeout=args.timeout)\n",
+    "check_snippet": "elif args.command == \"run-notebook\":"
+  }
+]

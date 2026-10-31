@@ -1,0 +1,4 @@
+## 10. Large-Scale Synthetic Scalability Benchmark
+To prove that PCA-reduced feature spaces accelerate training latency by an order of magnitude at scale (where OS thread scheduler noise and memory allocation overheads are negligible), we upscale our training dataset 100x by duplicating/tiling the samples and measure the training times.
+- **Optimization Path:** In the collinear raw space, the optimization contours form narrow, elongated valleys, which forces the gradient descent solver to oscillate and take more iterations to converge. In the orthogonal PCA space, the contours are spherical, allowing direct path convergence.
+- **Computational Speedup:** Grouped bar charts are generated and saved as `scalability_benchmark.png` to compare optimization convergence iterations and execution speeds on a logarithmic scale.

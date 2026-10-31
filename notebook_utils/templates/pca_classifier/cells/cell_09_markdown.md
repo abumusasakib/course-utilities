@@ -1,0 +1,4 @@
+## 5. Baseline Regularized Classifier (Without PCA)
+We train an L2-regularized Logistic Regression model on the full 30-dimensional standardized feature space. We record the training latency in milliseconds and the solver iteration count to establish our performance baseline.
+- **L2 Regularization (Ridge):** Adds a penalty term $\frac{1}{2} \mathbf{w}^T \mathbf{w}$ to the loss function to shrink coefficients and prevent overfitting in highly collinear spaces.
+- **Timing Jitter:** At small training scales (455 samples), execution is extremely fast (<20 ms) and highly sensitive to CPU scheduling states. The solver iteration count provides a more stable metric for convergence efficiency.

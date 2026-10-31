@@ -1,0 +1,45 @@
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{listings}
+\usepackage{upquote}
+\usepackage{float}
+\floatplacement{figure}{H}
+\usepackage{amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{akaashnormal.ttf}
+  {\newfontfamily\bengalifont[Script=Bengali]{akaashnormal.ttf}}
+  {\IfFontExistsTF{kalpurush.ttf}
+    {\newfontfamily\bengalifont[Script=Bengali]{kalpurush.ttf}}
+    {\IfFontExistsTF{Nirmala UI}
+      {\newfontfamily\bengalifont[Script=Bengali]{Nirmala UI}}
+      {\newfontfamily\bengalifont[Script=Bengali]{Arial Unicode MS}}}}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguage{bengali}
+\IfFontExistsTF{Segoe UI Symbol}
+  {\newfontfamily\starfont{Segoe UI Symbol}}
+  {\IfFontExistsTF{Apple Symbols}
+    {\newfontfamily\starfont{Apple Symbols}}
+    {\newfontfamily\starfont{DejaVu Sans}}}
+\catcode`★=\active
+\def★{{\starfont\char"2605}}
+\urlstyle{same}
+\def\UrlBreaks{\do\/\do-\do\_\do\.\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  framerule=0.2pt,
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.7em,
+  belowskip=0.7em
+}
+\emergencystretch 5em
+\sloppy
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}

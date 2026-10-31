@@ -1,0 +1,311 @@
+# Course Helper Utilities
+
+This directory contains the consolidated CLI course helper tool `course_tool.py` as well as modular underlying engines for document processing, presentation creation, notebook operations, and programmatic code patching.
+
+---
+
+## 🚀 Unified Point of Entry: `course_tool.py`
+
+All course utilities are directly exposed through `course_tool.py` subcommands. You can run `python course_tool.py --help` at any time to inspect options.
+
+```
+usage: course_tool.py [-h]
+                      {read-pptx,read-pdf,read-docx,md-to-docx,table-copy,inspect-docx,inspect-drawings,replace-logo,pdf-to-images,md-to-pdf,run-notebook,create-notebook,export-notebook,make-slides,patch-tool,notes-sync,memos,inkstone,thread-search}
+                      ...
+```
+
+---
+
+## Detailed Tool Inventory & Usage Instructions
+
+### 1. Read & Search PowerPoint Slides (`read-pptx`)
+Extracts text from slides, supports page range filtering, and searches for specific terms.
+* **Usage**: `python course_tool.py read-pptx <path_to_file.pptx> [--search TEXT] [--pages 1-5,10]`
+* **Examples**:
+  ```bash
+  # Extract text from all slides
+  python course_tool.py read-pptx "d:\courses\cse201\slides\L10_Primes_GCD_LCM.pptx"
+
+  # Filter specific slide pages
+  python course_tool.py read-pptx "d:\courses\cse201\slides\L10_Primes_GCD_LCM.pptx" --pages 12-14
+
+  # Search for terms across slides
+  python course_tool.py read-pptx "d:\courses\cse201\slides\L10_Primes_GCD_LCM.pptx" --search "Goldbach"
+  ```
+
+---
+
+### 2. Read & Search Word Documents (`read-docx`)
+Extracts all regular paragraph text and equations (including Office Math markup).
+* **Usage**: `python course_tool.py read-docx <path_to_file.docx> [--search TEXT]`
+* **Example**:
+  ```bash
+  python course_tool.py read-docx "d:\courses\cse201\slides\Q_1.docx" --search "induction"
+  ```
+
+---
+
+### 3. Read & Search PDF Documents (`read-pdf`)
+Extracts page text, supports page range filtering, multi-keyword search, output file saving, and page number listing.
+* **Usage**: `python course_tool.py read-pdf <path_to_file.pdf> [--search "term1,term2"] [--pages 280-310] [--output out.txt] [--list-pages]`
+* **Examples**:
+  ```bash
+  # Page range extraction
+  python course_tool.py read-pdf "path/to/book.pdf" --pages "280-295"
+
+  # Keyword search across whole PDF
+  python course_tool.py read-pdf "path/to/book.pdf" --search "Apriori,Table 6.1"
+
+  # List only matching page numbers without dumping full text
+  python course_tool.py read-pdf "path/to/book.pdf" --search "Apriori" --list-pages
+
+  # Extract and save matching pages directly to a file
+  python course_tool.py read-pdf "path/to/book.pdf" --search "FP-Growth" --pages "290-330" --output "extracted_ch6.txt"
+  ```
+
+---
+
+### 4. Convert Markdown to Word Documents (`md-to-docx`)
+High-fidelity conversion of Markdown files into formatted Word documents with table borders, inline code formatting, LaTeX math symbols, and automatic Mermaid diagram image rendering.
+* **Usage**: `python course_tool.py md-to-docx <input.md> <output.docx>`
+* **Example**:
+  ```bash
+  python course_tool.py md-to-docx "d:\courses\cse201\slides\assignment.md" "d:\courses\cse201\slides\assignment.docx"
+  ```
+
+---
+
+### 5. Convert Markdown to LaTeX PDF (`md-to-pdf`)
+Converts Markdown files into publication-quality LaTeX PDFs via Pandoc and XeLaTeX. Preprocesses Mermaid diagrams into PNGs, handles equation wrapping, and ensures long links break cleanly without overflowing page margins.
+* **Usage**: `python course_tool.py md-to-pdf <input.md> <output.pdf> [--header header.tex]`
+* **Example**:
+  ```bash
+  python course_tool.py md-to-pdf "input_notes.md" "output_notes.pdf"
+  ```
+
+---
+
+### 6. DOCX Header Table & Logo Operations (`table-copy`, `inspect-docx`, `inspect-drawings`, `replace-logo`)
+Utilities for standardizing course headers, document logos, and XML drawings inside Word `.docx` documents.
+* **Copy Table & Logo**:
+  ```bash
+  python course_tool.py table-copy "source_template.docx" "target_document.docx" --logo "new_logo.png" --logo-width 0.791
+  ```
+* **Inspect Document Elements**:
+  ```bash
+  python course_tool.py inspect-docx "document.docx"
+  python course_tool.py inspect-drawings "document.docx" --table 0 --row 0 --cell 0
+  ```
+* **Replace Logo Directly**:
+  ```bash
+  python course_tool.py replace-logo "document.docx" "new_logo.png" --table 0 --row 0 --cell 0
+  ```
+
+---
+
+### 7. Render PDF Pages to Images (`pdf-to-images`)
+Renders PDF pages into individual high-resolution PNG images.
+* **Usage**: `python course_tool.py pdf-to-images <pdf_path> <output_dir> [--dpi 150]`
+* **Example**:
+  ```bash
+  python course_tool.py pdf-to-images "book_chapter.pdf" "figures_folder" --dpi 200
+  ```
+
+---
+
+### 8. Create, Run & Export Jupyter Notebooks (`create-notebook`, `run-notebook`, `export-notebook`)
+Modular Jupyter notebook lifecycle utilities powered by `notebook_utils`.
+
+* **Create Notebook from Template or Spec**:
+  ```bash
+  # Generate from preset alias
+  python course_tool.py create-notebook apriori-lab "lab1_apriori.ipynb" --student "Abu Musa Sakib" --course "CSE 906"
+
+  # Create and immediately execute headlessly
+  python course_tool.py create-notebook default-pca "pca_lab.ipynb" --run
+  ```
+
+* **Headlessly Execute Notebook**:
+  Executes cells headlessly via `nbclient`, saving output figures, logs, tables, and execution counts back into the notebook.
+  ```bash
+  # Execute and update in-place
+  python course_tool.py run-notebook "path/to/notebook.ipynb"
+
+  # Execute and save to a new file with custom cell timeout
+  python course_tool.py run-notebook "path/to/notebook.ipynb" "executed_output.ipynb" --timeout 1200
+  ```
+
+* **Deconstruct Notebook into Modular Cell Files**:
+  Splits an `.ipynb` notebook into standalone `.py` code cells, `.md` markdown cells, and a declarative `notebook_spec.json`.
+  ```bash
+  python course_tool.py export-notebook "path/to/notebook.ipynb" "templates/my_lab"
+  ```
+
+---
+
+### 9. Programmatic Presentation Generator (`make-slides`)
+Generates 16:9 widescreen PowerPoint `.pptx` decks with consistent typography, custom callout containers, and color themes from a declarative JSON slide configuration.
+* **Usage**: `python course_tool.py make-slides <path_to_config.json>`
+* **Example**:
+  ```bash
+  python course_tool.py make-slides "d:\courses\utilities\slide_maker\config\week1.json"
+  ```
+
+---
+
+### 10. Universal Code & Utilities Patcher (`patch-tool`)
+A declarative, recipe-driven code modification and patch engine modeled after `VisionXAI-Utilities/patch_notebook`. Also accessible directly via `python patch_course_tools/patch_course_tool.py`.
+
+* **Apply a JSON Patch Specification**:
+  ```bash
+  python course_tool.py patch-tool apply-spec --target "path/to/file.py" --spec "patches/my_patch_spec.json"
+  ```
+
+* **Search Snippets with Context**:
+  ```bash
+  python course_tool.py patch-tool search --target "course_tool.py" --query "run-notebook"
+  ```
+
+* **Find and Replace Snippets**:
+  ```bash
+  python course_tool.py patch-tool replace --target "file.py" --find "old_code" --content "new_code"
+  ```
+
+* **Insert Code Relative to Anchor**:
+  ```bash
+  python course_tool.py patch-tool insert --target "file.py" --anchor "def main():" --position before --content "# Hook"
+  ```
+
+* **Generate Patch Spec from Session Transcript**:
+  ```bash
+  python course_tool.py patch-tool generate-patch --transcript "logs/transcript.jsonl" --target-file "course_tool.py" --output-name "recovered_spec"
+  ```
+
+* **Generate Patch Spec from File Diff**:
+  ```bash
+  python course_tool.py patch-tool diff-patch --orig "original.py" --modified "modified.py" --output-name "diff_spec"
+  ```
+
+* **Validate Python Syntax**:
+  ```bash
+  python course_tool.py patch-tool validate --target "file.py"
+  ```
+
+* **Deploy Patch System to Any Directory**:
+  ```bash
+  python course_tool.py patch-tool deploy --target-dir "D:\courses\utilities"
+  ```
+
+---
+
+### 11. Multi-Platform Note Synchronization & History Mining (`notes-sync`, `memos`, `inkstone`, `thread-search`)
+Modular utilities under `notes_sync/` for synchronizing local course notes to **Inkstone** and self-hosted **Memos** (Orange Pi / Linux host), as well as mining historical AI assistant conversation threads.
+
+#### A. High-level Sync Pipeline (`notes-sync`)
+* **Sync Local Folder of Markdown Notes to Inkstone**:
+  ```bash
+  python course_tool.py notes-sync local-to-inkstone \
+    --dir "d:\courses\pmaide\cse905\lecture notes" \
+    --parent-folder "CSE905" \
+    --folder "Lecture Notes" \
+    --tags "CSE905,lecture-notes"
+  ```
+* **Sync Local Notes to Orange Pi Memos via Direct SSH SQLite Injection** (bypasses the 8KB HTTP API limit so notes remain whole):
+  ```bash
+  python course_tool.py notes-sync local-to-memos \
+    --dir "d:\courses\pmaide\cse905\lecture notes" \
+    --tags "#CSE905 #lecture_notes" \
+    --ssh-host "100.115.216.109" \
+    --ssh-key "~/.ssh/id_ed25519"
+  ```
+
+#### B. Direct Memos Client (`memos`)
+Supports both REST API operations and local/remote SQLite operations:
+```bash
+# List recent memos via API
+python course_tool.py memos list --url http://100.115.216.109:5230 --token memos_pat_xxx
+
+# Import large markdown file directly into SQLite
+python course_tool.py memos import-file "notes.md" --title "Course Notes" --tags "#CSE907" --sqlite-path /opt/memos/data/memos_prod.db
+
+# Retag existing memos matching a keyword
+python course_tool.py memos tag --sqlite-path /opt/memos/data/memos_prod.db --match "CSE907" --tags "#CSE907 #lecture_notes"
+```
+
+#### C. Inkstone Client (`inkstone`)
+Direct client for Inkstone Cloudflare Worker MCP endpoints:
+```bash
+# List folder hierarchy
+python course_tool.py inkstone folders
+
+# Create folder
+python course_tool.py inkstone create-folder "CSE907"
+
+# Create note with tags and folder
+python course_tool.py inkstone create "Lecture 1" --file "./note.md" --tags "CSE907,ai-ethics" --folder-id <FOLDER_ID>
+```
+
+#### D. AI Conversation History Search & Mining (`thread-search`)
+Extracts insights, code, and links from local Codex/Antigravity SQLite histories:
+```bash
+# Search thread items SQLite database
+python course_tool.py thread-search db-search --db ~/.codex/thread_history_1.sqlite --query "inkstone"
+
+# Dump entire dialogue for a thread ID to text
+python course_tool.py thread-search dump-thread --db ~/.codex/thread_history_1.sqlite --thread-id 01a13df7... --output thread.txt
+
+# Scan a transcript for regex patterns
+python course_tool.py thread-search scan-text transcript.txt --pattern "https?://[^\s]+"
+```
+
+#### E. Slide & Case Study Mining Engine (`slide-miner`)
+Extracts, filters, and searches course slides and presentation PDFs (using PyMuPDF or pypdf):
+```bash
+# Dump a single PDF with page boundaries
+python course_tool.py slide-miner dump-pdf "path/to/slides.pdf" -o "extracted.txt"
+
+# Batch extract all slide PDFs in a lecture directory
+python course_tool.py slide-miner dump-dir "d:/courses/cse907/lectures" -o "all_lectures.txt"
+
+# Filter slide text by multiple keywords
+python course_tool.py slide-miner filter "all_lectures.txt" -k "bias,treatment,simpson" -o "filtered.txt"
+
+# Scan extracted slides for tables, metrics, percentages, and case study data
+python course_tool.py slide-miner find-tables "all_lectures.txt" -o "tables.txt"
+```
+
+#### F. Single-Note Sync & Update (`notes-sync note-to-inkstone`, `notes-sync note-to-memos`)
+Sync or update a single lecture note directly to Inkstone or Memos (bypassing full folder scans):
+```bash
+# Update or create note in Inkstone
+python course_tool.py notes-sync note-to-inkstone "path/to/note.md" --note-id 01m656sdh78ryvc2kr4x9b8bq7 --tags "CSE907,midterm"
+
+# Update or upsert note in Memos via SSH SQLite
+python course_tool.py notes-sync note-to-memos "path/to/note.md" --memo-id 19 --tags "#CSE907 #midterm"
+```
+
+---
+
+## 🛡️ Best Practices: Patching Course Tools & Transcript Recovery
+
+> [!IMPORTANT]
+> **When patching course tools, always make tool calls in such a way that they are easily recoverable using `recovery_utils.py` before executing modifications:**
+
+1. **Keep Search & Target Snippets Unambiguous**:
+   - Provide clean, multi-line snippets with sufficient leading/trailing anchor context (e.g. function signatures or unique comments).
+   - Avoid replacing vast spans of arbitrary lines when localized target blocks can be matched.
+
+2. **Always Use Declarative Specifications for Complex Changes**:
+   - Create or maintain a specification in `patch_course_tools/patches/<recipe>_spec.json`.
+   - Include a `"check_snippet"` field in every operation to guarantee **idempotency** (so re-running a patch will safely skip already-applied operations).
+
+3. **Transcript-Driven Patch Reconstruction**:
+   If edits ever need to be audited or rebuilt after a session, use `recovery_utils.py` / `recover-tools` / `generate-patch`:
+   ```bash
+   # Reconstruct patch specification directly from agent conversation logs
+   python patch_course_tools/patch_course_tool.py generate-patch \
+     --transcript "path/to/transcript_full.jsonl" \
+     --target-file "course_tool.py" \
+     --output-name "recovered_patch_spec"
+   ```
+   This automatically extracts and pairs all `TargetContent` and `ReplacementContent` chunks from previous tool invocations into an actionable JSON recipe.

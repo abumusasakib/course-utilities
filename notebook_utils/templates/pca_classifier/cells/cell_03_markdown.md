@@ -1,0 +1,2 @@
+## 2. Ingestion & Dataset Profiling
+We programmatically download and prepare the breast cancer diagnostic dataset directly from scikit-learn, saving it to CSV format. This removes the need for manual dataset uploads or external downloads.

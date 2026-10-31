@@ -1,0 +1,2 @@
+## 7. Dimensionality-Reduced Classifier (6 Components)
+We project our standardized data onto a 6-component subspace (capturing 89.08% of cumulative variance) and train a second L2-regularized Logistic Regression model. Projecting onto orthogonal components removes collinearity, stabilizing the optimization path and accelerating training convergence.

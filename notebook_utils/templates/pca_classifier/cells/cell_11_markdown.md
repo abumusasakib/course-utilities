@@ -1,0 +1,4 @@
+## 6. Principal Component Analysis
+We run PCA on the training set to project the features onto orthogonal eigenvectors. We plot the explained variance ratios to visualize information retention.
+- **Eigendecomposition:** The sample covariance matrix $\mathbf{S} = \frac{1}{n-1} \mathbf{X}_{\text{std}}^T \mathbf{X}_{\text{std}}$ is decomposed into eigenvalues and eigenvectors: $\mathbf{S} = \mathbf{V} \mathbf{\Lambda} \mathbf{V}^T$.
+- **Kaiser Criterion:** We retain components with eigenvalues $\lambda_i > 1$. The first six components satisfy this, capturing 89.08% cumulative explained variance. Adding components beyond 6 yields very little marginal gain (<2% variance per component, with eigenvalues dropping below 1.0), justifying $k=6$ as the optimal trade-off.

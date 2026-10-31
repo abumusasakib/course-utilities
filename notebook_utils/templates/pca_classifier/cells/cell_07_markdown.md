@@ -1,0 +1,5 @@
+## 4. Train-Test Partitioning & Standardization
+We partition the dataset into training (80%) and test (20%) partitions, applying stratification to preserve diagnostic class balance. Z-score scaling parameters are estimated *strictly* on the training set and applied transitively to the test set:
+$$\mathbf{x}_{\text{std}} = \frac{\mathbf{x} - \mu}{\sigma}$$
+- **Data Leakage Prevention:** Preprocessing before partition would allow the statistics of the test set to leak into the training process, yielding overly optimistic evaluation metrics. The stratified split constraint guarantees that the diagnostic class ratio remains uniform across both partitions.
+- **Scaling Necessity for PCA:** PCA projects data onto directions of maximum variance. If features are not standardized, variables with naturally larger numerical ranges (such as `area` or `perimeter`) will dominate the covariance matrix and coerce the primary eigenvectors (PCs) to align with their axes, leaving variables with smaller absolute ranges (such as `smoothness`) completely ignored.

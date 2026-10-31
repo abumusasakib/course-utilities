@@ -1,0 +1,9 @@
+[
+  {
+    "action": "insert",
+    "target": "    def organize_note(self, note_id: str, expected_rev: int, folder_id: Optional[str] = None) -> Dict[str, Any]:",
+    "position": "before",
+    "code": "    def list_attachments(self, limit: int = 50) -> List[Dict[str, Any]]:\n        res = self.call_tool(\"list_attachments\", {\"limit\": limit})\n        return res.get(\"attachments\", []) if isinstance(res, dict) else []\n\n    def upload_attachment(self, file_path: str, filename: Optional[str] = None, note_id: Optional[str] = None) -> Dict[str, Any]:\n        import mimetypes, base64\n        fname = filename or os.path.basename(file_path)\n        mime, _ = mimetypes.guess_type(fname)\n        if not mime:\n            mime = \"image/png\" if fname.lower().endswith(\".png\") else (\"image/jpeg\" if fname.lower().endswith((\".jpg\", \".jpeg\")) else \"application/octet-stream\")\n        with open(file_path, \"rb\") as f:\n            b64_data = base64.b64encode(f.read()).decode(\"utf-8\")\n        args = {\n            \"filename\": fname,\n            \"mime\": mime,\n            \"data\": b64_data,\n            \"operation_id\": f\"upload-{uuid.uuid4().hex[:12]}\"\n        }\n        if note_id:\n            args[\"note_id\"] = note_id\n        return self.call_tool(\"upload_attachment\", args)\n\n",
+    "check_snippet": "def upload_attachment(self"
+  }
+]
