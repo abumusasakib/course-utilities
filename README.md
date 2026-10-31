@@ -196,6 +196,17 @@ A declarative, recipe-driven code modification and patch engine modeled after `V
   python course_tool.py patch-tool deploy --target-dir "D:\courses\utilities"
   ```
 
+* **How to Restore Any Tool If Zeroed Out or Corrupted**:
+  Every course utility has a dedicated 100% reconstruction spec and companion full-source file in `patch_course_tools/patches/`. To restore any tool to complete working order, run:
+  ```powershell
+  python D:\courses\utilities\patch_course_tools\patch_course_tool.py apply-spec --target <PATH_TO_TARGET> --spec D:\courses\utilities\patch_course_tools\patches\<TOOL>_100pct_reconstruct_spec.json
+  ```
+
+  **Example (recovering `sync_pipeline.py`)**:
+  ```powershell
+  python D:\courses\utilities\patch_course_tools\patch_course_tool.py apply-spec --target D:\courses\utilities\notes_sync\sync_pipeline.py --spec D:\courses\utilities\patch_course_tools\patches\sync_pipeline_100pct_reconstruct_spec.json
+  ```
+
 ---
 
 ### 11. Multi-Platform Note Synchronization & History Mining (`notes-sync`, `memos`, `inkstone`, `thread-search`)
