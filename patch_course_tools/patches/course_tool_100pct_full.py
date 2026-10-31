@@ -21,6 +21,8 @@ from check_pdf_pages import convert_pdf_to_images
 from notebook_utils.notebook_utils import generate_notebook, run_notebook, export_notebook_to_template
 from slide_maker.scripts.make_ppt import load_config_and_generate as make_presentation_from_config
 from patch_course_tools import patch_course_tool, recovery_utils
+from notes_sync import memos_client, inkstone_client, sync_pipeline, thread_search
+import slide_miner
 
 
 def parse_pages_arg(pages_str):
@@ -322,6 +324,9 @@ def preprocess_markdown_with_mermaid(input_md, working_dir):
             markdown_image = f"![{diagram_title}]({os.path.abspath(png_path)})"
             text = text.replace(original_block, markdown_image)
 
+    # Pre-process: wrap Bengali text in \textbengali{...} for proper XeLaTeX polyglossia rendering
+    text = re.sub(r'([\u0980-\u09FF]+(?:\s+[\u0980-\u09FF]+)*)', r'\\textbengali{\1}', text)
+
     temp_md = os.path.join(working_dir, "preprocessed_input.md")
     with open(temp_md, 'w', encoding='utf-8') as f:
         f.write(text)
@@ -470,6 +475,26 @@ def main():
     patch_parser = subparsers.add_parser("patch-tool", help="Universal code and course utility patcher")
     patch_parser.add_argument("patch_args", nargs=argparse.REMAINDER, help="Arguments passed to patch_course_tool (e.g. apply-spec, replace, insert, search, validate, generate-patch)")
 
+    # notes-sync
+    sync_parser = subparsers.add_parser("notes-sync", help="Synchronize markdown lecture notes to Inkstone or Orange Pi Memos")
+    sync_parser.add_argument("sync_args", nargs=argparse.REMAINDER, help="Arguments forwarded to sync_pipeline (e.g. local-to-inkstone, local-to-memos)")
+
+    # memos
+    memos_parser = subparsers.add_parser("memos", help="Memos REST API & SQLite direct operations (list, post, import-file, tag)")
+    memos_parser.add_argument("memos_args", nargs=argparse.REMAINDER, help="Arguments forwarded to memos_client")
+
+    # inkstone
+    ink_parser = subparsers.add_parser("inkstone", help="Inkstone Cloudflare Worker MCP operations (list, folders, create-folder, create, tag, move)")
+    ink_parser.add_argument("ink_args", nargs=argparse.REMAINDER, help="Arguments forwarded to inkstone_client")
+
+    # thread-search
+    ts_parser = subparsers.add_parser("thread-search", help="AI assistant thread history & transcript search miner")
+    ts_parser.add_argument("search_args", nargs=argparse.REMAINDER, help="Arguments forwarded to thread_search")
+
+    # slide-miner
+    sm_parser = subparsers.add_parser("slide-miner", help="Course slides & PDF extraction, filtering, and table mining")
+    sm_parser.add_argument("miner_args", nargs=argparse.REMAINDER, help="Arguments forwarded to slide_miner (dump-pdf, dump-dir, filter, find-tables)")
+
     args = parser.parse_args()
     
     if args.command == "read-pptx":
@@ -505,6 +530,21 @@ def main():
         # Forward directly to patch_course_tool main
         sys.argv = [sys.argv[0]] + args.patch_args
         patch_course_tool.main()
+    elif args.command == "notes-sync":
+        sys.argv = [sys.argv[0]] + args.sync_args
+        sync_pipeline.main()
+    elif args.command == "memos":
+        sys.argv = [sys.argv[0]] + args.memos_args
+        memos_client.main()
+    elif args.command == "inkstone":
+        sys.argv = [sys.argv[0]] + args.ink_args
+        inkstone_client.main()
+    elif args.command == "thread-search":
+        sys.argv = [sys.argv[0]] + args.search_args
+        thread_search.main()
+    elif args.command == "slide-miner":
+        sys.argv = [sys.argv[0]] + args.miner_args
+        slide_miner.main()
     elif args.command == "md-to-pdf":
         convert_md_to_pdf(args.input, args.output, header_tex=args.header)
         print("Markdown to PDF conversion completed successfully!")
