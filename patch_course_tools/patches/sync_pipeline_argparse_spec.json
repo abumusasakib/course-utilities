@@ -1,0 +1,7 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "    l2m.add_argument(\"--db-path\", default=\"/opt/memos/data/memos_prod.db\", help=\"Path to memos_prod.db on Orange Pi\")\n\n    args = parser.parse_args()",
+    "replacement": "    l2m.add_argument(\"--db-path\", default=\"/opt/memos/data/memos_prod.db\", help=\"Path to memos_prod.db on Orange Pi\")\n    l2m.add_argument(\"--memos-url\", default=os.getenv(\"MEMOS_URL\", \"http://100.115.216.109:5230\"), help=\"Memos REST API URL\")\n    l2m.add_argument(\"--memos-token\", default=os.getenv(\"MEMOS_TOKEN\", \"your_memos_pat_token_here\"), help=\"Memos PAT token\")\n\n    args = parser.parse_args()"
+  }
+]
