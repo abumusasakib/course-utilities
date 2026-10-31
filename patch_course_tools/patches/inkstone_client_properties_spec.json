@@ -1,0 +1,9 @@
+[
+  {
+    "action": "insert",
+    "target": "    def create_folder(self, name: str, parent_id: Optional[str] = None) -> Dict[str, Any]:",
+    "position": "before",
+    "code": "    def get_note_properties(self, note_id: str) -> Dict[str, Any]:\n        return self.call_tool(\"get_note_properties\", {\"note_id\": note_id})\n\n    def update_note_properties(self, note_id: str, expected_rev: int, properties: Dict[str, Any]) -> Dict[str, Any]:\n        args = {\n            \"note_id\": note_id,\n            \"expected_rev\": expected_rev,\n            \"properties\": properties,\n            \"operation_id\": f\"prop-{uuid.uuid4().hex[:12]}\"\n        }\n        return self.call_tool(\"update_note_properties\", args)\n\n",
+    "check_snippet": "def update_note_properties(self"
+  }
+]

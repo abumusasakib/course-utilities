@@ -30,9 +30,11 @@ from typing import List, Optional
 try:
     from notes_sync.inkstone_client import InkstoneClient
     from notes_sync.memos_client import MemosAPI, MemosSQLite
+    from notes_sync.tag_extractor import extract_topic_tags_from_text
 except ImportError:
     from inkstone_client import InkstoneClient
     from memos_client import MemosAPI, MemosSQLite
+    from tag_extractor import extract_topic_tags_from_text
 
 
 import re
@@ -160,11 +162,16 @@ def sync_local_to_inkstone(dir_path: str, tags: Optional[str], folder_name: Opti
         # Resolve local images to Inkstone uploaded attachments
         content = resolve_and_upload_markdown_images_inkstone(content, os.path.dirname(file_path), client)
 
+        # Automatic topic tag extraction if tags not explicitly specified
         if tags:
             tag_list = [t.strip().lstrip("#") for t in tags.split(",") if t.strip()]
-            tag_str = ", ".join(tag_list)
-            if not content.startswith("---"):
-                content = f"---\ntags: [{tag_str}]\n---\n\n{content}"
+        else:
+            tag_list = extract_topic_tags_from_text(clean_title, content, course_hint=parent_folder_name or folder_name, file_path=file_path, style="kebab")
+        
+        tag_str = ", ".join(tag_list)
+        if content.startswith("---"):
+            content = re.sub(r'^---[\s\S]*?---\n*', '', content)
+        content = f"---\ntags: [{tag_str}]\n---\n\n{content}"
 
         # Check if note already exists by title to update rather than duplicate
         existing_note = next((n for n in client.list_notes(limit=100) if n.get("title") == clean_title), None)
@@ -302,8 +309,6 @@ def sync_local_to_memos_ssh(dir_path: str, tags: Optional[str], ssh_host: str, s
 
     print(f"Preparing {len(selected_files)} file(s) for direct Memos SQLite injection via SSH ({ssh_host})...")
 
-    tag_header = tags.strip() if tags else ""
-
     notes_data = []
     for file_path in selected_files:
         filename = Path(file_path).stem
@@ -312,6 +317,13 @@ def sync_local_to_memos_ssh(dir_path: str, tags: Optional[str], ssh_host: str, s
             body = f.read()
         
         body = resolve_and_upload_markdown_images_memos(body, os.path.dirname(file_path), memos_url, memos_token)
+        
+        if tags:
+            tag_header = tags.strip()
+        else:
+            extracted = extract_topic_tags_from_text(title, body, file_path=file_path, style="snake")
+            tag_header = " ".join(f"#{t}" for t in extracted)
+            
         full_text = f"# {title}\n\n{tag_header}\n\n{body}" if tag_header else f"# {title}\n\n{body}"
         notes_data.append({"title": title, "content": full_text})
 

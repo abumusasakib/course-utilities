@@ -4,6 +4,6 @@
     "target": "#!/usr/bin/env python3",
     "target_fallback": "",
     "file": "sync_pipeline_100pct_full.py",
-    "check_snippet": "#!/usr/bin/env python3"
+    "check_snippet": ""
   }
 ]

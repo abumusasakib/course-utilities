@@ -145,6 +145,19 @@ class InkstoneClient:
         res = self.call_tool("list_folders", {})
         return res.get("folders", []) if isinstance(res, dict) else []
 
+    def get_note_properties(self, note_id: str) -> Dict[str, Any]:
+        return self.call_tool("get_note_properties", {"note_id": note_id})
+
+    def update_note_properties(self, note_id: str, expected_rev: int, properties: Dict[str, Any]) -> Dict[str, Any]:
+        args = {
+            "note_id": note_id,
+            "expected_rev": expected_rev,
+            "properties": properties,
+            "operation_id": f"prop-{uuid.uuid4().hex[:12]}"
+        }
+        return self.call_tool("update_note_properties", args)
+
+
     def create_folder(self, name: str, parent_id: Optional[str] = None) -> Dict[str, Any]:
         args = {
             "name": name,

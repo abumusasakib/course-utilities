@@ -213,19 +213,19 @@ A declarative, recipe-driven code modification and patch engine modeled after `V
 Modular utilities under `notes_sync/` for synchronizing local course notes to **Inkstone** and self-hosted **Memos** (Orange Pi / Linux host), as well as mining historical AI assistant conversation threads.
 
 #### A. High-level Sync Pipeline (`notes-sync`)
+* **Automatic Granular Topic Tagging**:
+  The sync pipeline includes an automated dynamic tag extractor (`notes_sync/tag_extractor.py`) that analyzes markdown structure (course code detection, sanitized title candidates, and high-signal headings) to generate unique topic tags (e.g. `['CSE905', 'neural-networks', 'backpropagation']` for Inkstone and `#CSE905 #neural_networks #backpropagation` for Memos). Omitting `--tags` automatically engages dynamic tagging.
 * **Sync Local Folder of Markdown Notes to Inkstone**:
   ```bash
   python course_tool.py notes-sync local-to-inkstone \
     --dir "d:\courses\pmaide\cse905\lecture notes" \
     --parent-folder "CSE905" \
-    --folder "Lecture Notes" \
-    --tags "CSE905,lecture-notes"
+    --folder "Lecture Notes"
   ```
 * **Sync Local Notes to Orange Pi Memos via Direct SSH SQLite Injection** (bypasses the 8KB HTTP API limit so notes remain whole):
   ```bash
   python course_tool.py notes-sync local-to-memos \
     --dir "d:\courses\pmaide\cse905\lecture notes" \
-    --tags "#CSE905 #lecture_notes" \
     --ssh-host "100.115.216.109" \
     --ssh-key "~/.ssh/id_ed25519"
   ```

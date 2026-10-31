@@ -1,0 +1,17 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "try:\n    from notes_sync.inkstone_client import InkstoneClient\n    from notes_sync.memos_client import MemosAPI, MemosSQLite\nexcept ImportError:\n    from inkstone_client import InkstoneClient\n    from memos_client import MemosAPI, MemosSQLite",
+    "replacement": "try:\n    from notes_sync.inkstone_client import InkstoneClient\n    from notes_sync.memos_client import MemosAPI, MemosSQLite\n    from notes_sync.tag_extractor import extract_topic_tags_from_text\nexcept ImportError:\n    from inkstone_client import InkstoneClient\n    from memos_client import MemosAPI, MemosSQLite\n    from tag_extractor import extract_topic_tags_from_text"
+  },
+  {
+    "action": "replace_snippet",
+    "target": "        if tags:\n            tag_list = [t.strip().lstrip(\"#\") for t in tags.split(\",\") if t.strip()]\n            tag_str = \", \".join(tag_list)\n            if not content.startswith(\"---\"):\n                content = f\"---\\ntags: [{tag_str}]\\n---\\n\\n{content}\"",
+    "replacement": "        # Automatic topic tag extraction if tags not explicitly specified\n        if tags:\n            tag_list = [t.strip().lstrip(\"#\") for t in tags.split(\",\") if t.strip()]\n        else:\n            tag_list = extract_topic_tags_from_text(clean_title, content, course_hint=parent_folder_name or folder_name, file_path=file_path, style=\"kebab\")\n        \n        tag_str = \", \".join(tag_list)\n        if content.startswith(\"---\"):\n            content = re.sub(r'^---[\\s\\S]*?---\\n*', '', content)\n        content = f\"---\\ntags: [{tag_str}]\\n---\\n\\n{content}\""
+  },
+  {
+    "action": "replace_snippet",
+    "target": "    tag_header = tags.strip() if tags else \"\"\n\n    notes_data = []\n    for file_path in selected_files:\n        filename = Path(file_path).stem\n        title = filename.replace(\"_\", \" \")\n        with open(file_path, \"r\", encoding=\"utf-8\") as f:\n            body = f.read()\n        \n        body = resolve_and_upload_markdown_images_memos(body, os.path.dirname(file_path), memos_url, memos_token)\n        full_text = f\"# {title}\\n\\n{tag_header}\\n\\n{body}\" if tag_header else f\"# {title}\\n\\n{body}\"\n        notes_data.append({\"title\": title, \"content\": full_text})",
+    "replacement": "    notes_data = []\n    for file_path in selected_files:\n        filename = Path(file_path).stem\n        title = filename.replace(\"_\", \" \")\n        with open(file_path, \"r\", encoding=\"utf-8\") as f:\n            body = f.read()\n        \n        body = resolve_and_upload_markdown_images_memos(body, os.path.dirname(file_path), memos_url, memos_token)\n        \n        if tags:\n            tag_header = tags.strip()\n        else:\n            extracted = extract_topic_tags_from_text(title, body, file_path=file_path, style=\"snake\")\n            tag_header = \" \".join(f\"#{t}\" for t in extracted)\n            \n        full_text = f\"# {title}\\n\\n{tag_header}\\n\\n{body}\" if tag_header else f\"# {title}\\n\\n{body}\"\n        notes_data.append({\"title\": title, \"content\": full_text})"
+  }
+]

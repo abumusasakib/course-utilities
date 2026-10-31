@@ -618,9 +618,9 @@ def generate_patch_spec_from_diff(
 def create_100pct_reconstruction_spec(
     target_file_path: Union[str, pathlib.Path],
     patches_dir: Optional[Union[str, pathlib.Path]] = None,
-    spec_filename: str = "course_tool_100pct_reconstruct_spec.json",
-    snippet_filename: str = "course_tool_100pct_full.py",
-    check_snippet: str = "from patch_course_tools import patch_course_tool, recovery_utils"
+    spec_filename: Optional[str] = None,
+    snippet_filename: Optional[str] = None,
+    check_snippet: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Reads target file, verifies Python AST syntax, creates full companion code snippet
@@ -630,11 +630,21 @@ def create_100pct_reconstruction_spec(
     if not target_path.exists():
         raise FileNotFoundError(f"Target file not found: {target_path}")
 
+    stem = target_path.stem
+    if not spec_filename:
+        spec_filename = f"{stem}_100pct_reconstruct_spec.json"
+    if not snippet_filename:
+        snippet_filename = f"{stem}_100pct_full.py"
+
     full_code = target_path.read_text(encoding="utf-8")
     lines = full_code.splitlines()
 
     # Verify syntax
     ast.parse(full_code)
+
+    if not check_snippet:
+        # Pick a distinctive snippet line if possible
+        check_snippet = lines[min(5, len(lines)-1)] if lines else ""
 
     p_dir = pathlib.Path(patches_dir) if patches_dir else target_path.parent / "patch_course_tools" / "patches"
     p_dir.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,9 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "import os",
+    "target_fallback": "",
+    "file": "tag_extractor_100pct_full.py",
+    "check_snippet": ""
+  }
+]
