@@ -212,22 +212,63 @@ A declarative, recipe-driven code modification and patch engine modeled after `V
 ### 11. Multi-Platform Note Synchronization & History Mining (`notes-sync`, `memos`, `inkstone`, `thread-search`)
 Modular utilities under `notes_sync/` for synchronizing local course notes to **Inkstone** and self-hosted **Memos** (Orange Pi / Linux host), as well as mining historical AI assistant conversation threads.
 
+#### ⚙️ Configuration & Environment Setup (`.env`)
+The notes synchronization utilities automatically read connection parameters, API keys, and credentials from `D:\courses\utilities\.env` (or environment variables). Ensure `.env` is configured before running sync commands:
+
+```ini
+# Inkstone Configuration
+INKSTONE_URL=https://inkstone.<user>.workers.dev
+INKSTONE_API_KEY=ink_xxx
+
+# Memos Configuration (Orange Pi Tailscale / Host)
+MEMOS_URL=http://100.115.216.109:5230
+MEMOS_TOKEN=memos_pat_xxx
+MEMOS_SSH_HOST=100.115.216.109
+MEMOS_SSH_USER=root
+MEMOS_DB_PATH=/opt/memos/data/memos_prod.db
+```
+
 #### A. High-level Sync Pipeline (`notes-sync`)
 * **Automatic Granular Topic Tagging**:
-  The sync pipeline includes an automated dynamic tag extractor (`notes_sync/tag_extractor.py`) that analyzes markdown structure (course code detection, sanitized title candidates, and high-signal headings) to generate unique topic tags (e.g. `['CSE905', 'neural-networks', 'backpropagation']` for Inkstone and `#CSE905 #neural_networks #backpropagation` for Memos). Omitting `--tags` automatically engages dynamic tagging.
+  The sync pipeline includes an automated dynamic tag extractor (`notes_sync/tag_extractor.py`) that analyzes markdown structure (course code detection, sanitized title candidates, and high-signal headings) to generate unique topic tags (e.g. `['CSE908', 'lec3-mcts', 'building-blocks-mcts']` for Inkstone and `#CSE908 #lec3_mcts #building_blocks_mcts` for Memos). Omitting `--tags` automatically engages dynamic topic tagging.
+* **Automatic Image Resolution**:
+  Any local image links referenced in markdown (`![alt](images/fig.png)` or `./diagram.png`) are automatically uploaded to Inkstone or Memos attachments and rewritten in the synchronized markdown text.
+
 * **Sync Local Folder of Markdown Notes to Inkstone**:
+  Uploads all `.md` files in the directory to Inkstone, automatically creating the parent course folder and subfolder if they do not exist:
   ```bash
+  # Using course_tool.py wrapper
   python course_tool.py notes-sync local-to-inkstone \
-    --dir "d:\courses\pmaide\cse905\lecture notes" \
-    --parent-folder "CSE905" \
+    --dir "D:\courses\pmaide\cse908\lecture notes" \
+    --parent-folder "CSE908" \
     --folder "Lecture Notes"
+
+  # Or using sync_pipeline.py directly with explicit credentials:
+  python notes_sync/sync_pipeline.py local-to-inkstone \
+    --dir "D:\courses\pmaide\cse908\lecture notes" \
+    --parent-folder "CSE908" \
+    --folder "Lecture Notes" \
+    --url "https://inkstone.<user>.workers.dev" \
+    --key "ink_xxx"
   ```
-* **Sync Local Notes to Orange Pi Memos via Direct SSH SQLite Injection** (bypasses the 8KB HTTP API limit so notes remain whole):
+
+* **Sync Local Notes to Orange Pi Memos via Direct SSH SQLite Injection**:
+  Bypasses the 8,192-character REST API limit so large, comprehensive lecture notes are inserted intact directly into `memos_prod.db`:
   ```bash
+  # Using course_tool.py wrapper
   python course_tool.py notes-sync local-to-memos \
-    --dir "d:\courses\pmaide\cse905\lecture notes" \
+    --dir "D:\courses\pmaide\cse908\lecture notes" \
     --ssh-host "100.115.216.109" \
+    --ssh-user "root" \
     --ssh-key "~/.ssh/id_ed25519"
+
+  # Or using sync_pipeline.py directly:
+  python notes_sync/sync_pipeline.py local-to-memos \
+    --dir "D:\courses\pmaide\cse908\lecture notes" \
+    --ssh-host "100.115.216.109" \
+    --ssh-user "root" \
+    --ssh-key "C:\Users\<user>\.ssh\id_ed25519" \
+    --db-path "/opt/memos/data/memos_prod.db"
   ```
 
 #### B. Direct Memos Client (`memos`)
@@ -293,6 +334,16 @@ python course_tool.py notes-sync note-to-inkstone "path/to/note.md" --note-id 01
 
 # Update or upsert note in Memos via SSH SQLite
 python course_tool.py notes-sync note-to-memos "path/to/note.md" --memo-id 19 --tags "#CSE907 #midterm"
+```
+
+#### G. Master Notes Consolidation Engine (`build-master`)
+Automatically discovers, sorts, formats, and consolidates all modular chapter/lecture `.md` notes in a course directory into a unified master document (with optional on-the-fly PDF compilation):
+```bash
+# Auto-discover and build master document for a course notes folder
+python course_tool.py build-master --dir "d:\courses\pmaide\cse905\lecture notes" --title "CSE 905: Advanced Machine Learning & Deep Learning"
+
+# Build master notes and immediately compile to PDF
+python course_tool.py build-master --dir "d:\courses\pmaide\cse905\lecture notes" --pdf
 ```
 
 ---

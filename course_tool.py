@@ -103,7 +103,8 @@ import subprocess
 def render_mermaid_to_png(mermaid_code, output_png_path, max_attempts=4):
     code_bytes = mermaid_code.strip().encode('utf-8')
     base64_string = base64.urlsafe_b64encode(code_bytes).decode('utf-8').rstrip('=')
-    url = f"https://mermaid.ink/img/{base64_string}?bgColor=!white"
+    # Render at high resolution: scale=3 with width=1200 for crisp, vector-grade print quality
+    url = f"https://mermaid.ink/img/{base64_string}?bgColor=!white&width=1200&scale=3"
     req = urllib.request.Request(
         url,
         headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
@@ -126,6 +127,8 @@ def render_mermaid_to_png(mermaid_code, output_png_path, max_attempts=4):
 def sanitize_mermaid_code(code):
     lines = []
     for line in code.splitlines():
+        # Switch graph to flowchart so that KaTeX math syntax is recognized by Mermaid engine
+        line = re.sub(r'^\s*graph\s+(TD|LR|TB|BT|RL)', r'flowchart \1', line)
         line_clean = re.sub(r'style\s+[A-Za-z0-9_,-]+\s+fill:[^,\n]+,stroke:[^,\n]+,stroke-width:[^,\n]+;', '', line)
         line_clean = re.sub(r'style\s+[A-Za-z0-9_,-]+\s+[^;\n]+;', '', line_clean)
         line_clean = re.sub(r'classDef\s+[^;\n]+;', '', line_clean)
@@ -363,7 +366,7 @@ def convert_md_to_pdf(input_md, output_pdf, header_tex=None):
         env["TEXINPUTS"] = shim_dir + os.pathsep + env.get("TEXINPUTS", "") + os.pathsep
 
         print(f"Running command: {' '.join(cmd)}")
-        result = subprocess.run(cmd, capture_output=True, encoding="utf-8", env=env)
+        result = subprocess.run(cmd, capture_output=True, encoding="utf-8", env=env, cwd=work_dir)
         if result.returncode != 0:
             print(f"Error during PDF conversion:\n{result.stderr}")
             raise RuntimeError(result.stderr)
@@ -495,6 +498,13 @@ def main():
     sm_parser = subparsers.add_parser("slide-miner", help="Course slides & PDF extraction, filtering, and table mining")
     sm_parser.add_argument("miner_args", nargs=argparse.REMAINDER, help="Arguments forwarded to slide_miner (dump-pdf, dump-dir, filter, find-tables)")
 
+    # build-master
+    bm_parser = subparsers.add_parser("build-master", help="Consolidate modular markdown lecture notes into a single master document")
+    bm_parser.add_argument("--dir", "-d", default=".", help="Directory containing modular lecture notes (default: current directory)")
+    bm_parser.add_argument("--output", "-o", default=None, help="Output master markdown file path (default: auto-detected in dir)")
+    bm_parser.add_argument("--title", "-t", default=None, help="Course title for top-level header")
+    bm_parser.add_argument("--pdf", action="store_true", help="Automatically compile output markdown to PDF via course_tool")
+
     args = parser.parse_args()
     
     if args.command == "read-pptx":
@@ -545,6 +555,9 @@ def main():
     elif args.command == "slide-miner":
         sys.argv = [sys.argv[0]] + args.miner_args
         slide_miner.main()
+    elif args.command == "build-master":
+        import build_master
+        build_master.build_master_notes(args.dir, output_path=args.output, course_title=args.title, compile_pdf=args.pdf)
     elif args.command == "md-to-pdf":
         convert_md_to_pdf(args.input, args.output, header_tex=args.header)
         print("Markdown to PDF conversion completed successfully!")

@@ -1,0 +1,8 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "def sanitize_mermaid_code(code):\n    lines = []\n    for line in code.splitlines():\n        line_clean = re.sub(r'style\\s+[A-Za-z0-9_,-]+\\s+fill:[^,\\n]+,stroke:[^,\\n]+,stroke-width:[^,\\n]+;', '', line)\n        line_clean = re.sub(r'style\\s+[A-Za-z0-9_,-]+\\s+[^;\\n]+;', '', line_clean)\n        line_clean = re.sub(r'classDef\\s+[^;\\n]+;', '', line_clean)\n        line_clean = re.sub(r'class\\s+[^;\\n]+;', '', line_clean)\n        if line_clean.strip():\n            lines.append(line_clean)\n    return '\\n'.join(lines)",
+    "replacement": "def sanitize_mermaid_code(code):\n    lines = []\n    for line in code.splitlines():\n        # Switch graph to flowchart so that KaTeX math syntax is recognized by Mermaid engine\n        line = re.sub(r'^\\s*graph\\s+(TD|LR|TB|BT|RL)', r'flowchart \\1', line)\n        line_clean = re.sub(r'style\\s+[A-Za-z0-9_,-]+\\s+fill:[^,\\n]+,stroke:[^,\\n]+,stroke-width:[^,\\n]+;', '', line)\n        line_clean = re.sub(r'style\\s+[A-Za-z0-9_,-]+\\s+[^;\\n]+;', '', line_clean)\n        line_clean = re.sub(r'classDef\\s+[^;\\n]+;', '', line_clean)\n        line_clean = re.sub(r'class\\s+[^;\\n]+;', '', line_clean)\n        if line_clean.strip():\n            lines.append(line_clean)\n    return '\\n'.join(lines)",
+    "check_snippet": "flowchart \\1"
+  }
+]

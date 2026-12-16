@@ -604,7 +604,7 @@ def main():
 
     elif args.command == "replace":
         content = read_file(args.target)
-        replacement = args.content if args.content else read_file(args.file)
+        replacement = args.content if args.content is not None else read_file(args.file)
         new_content = replace_snippet(
             content,
             target=args.find,
@@ -621,7 +621,7 @@ def main():
 
     elif args.command == "insert":
         content = read_file(args.target)
-        code = args.content if args.content else read_file(args.file)
+        code = args.content if args.content is not None else read_file(args.file)
         new_content = insert_code(
             content,
             code=code,

@@ -1,0 +1,51 @@
+Total slides: 107
+=== SLIDE 37 ===
+Recurrent Neural Networks (RNNs) 
+ Any network that contains a cycle within its network connections. 
+ The value of some unit is directly, or indirectly, dependent on its own earlier outputs as an input.
+
+=== SLIDE 38 ===
+Simple Recurrent Nets 
+ xt 
+ yt 
+ ht 
+ The hidden layer has a recurrence as part of its input 
+ The activation value ht depends on xt but also ht-1!
+
+=== SLIDE 39 ===
+Forward inference in simple RNNs 
+ Very similar to the feedforward networks we've seen!
+
+=== SLIDE 40 ===
+Simple recurrent neural network illustrated as a feedforward network
+
+=== SLIDE 41 ===
+W, the weights from the input layer to the hidden layer, 
+ U, the weights from the previous hidden layer to the current hidden layer, 
+ V, the weights from the hidden layer to the output layer. 
+ Simple recurrent neural network illustrated as a feedforward network
+
+=== SLIDE 42 ===
+Inference has to be incremental 
+ Computing h at time t requires that we first computed h at the previous time step!
+
+=== SLIDE 43 ===
+Training in simple RNNs 
+ Just like feedforward training: 
+ training set, 
+ a loss function, 
+ backpropagation 
+ Weights that need to be updated: 
+ W, the weights from the input layer to the hidden layer, 
+ U, the weights from the previous hidden layer to the current hidden layer, 
+ V, the weights from the hidden layer to the output layer.
+
+=== SLIDE 44 ===
+Training in simple RNNs: unrolling in time 
+ Unlike feedforward networks: 
+ 1. To compute loss function for the output at time t we need the hidden layer from time t − 1. 
+ 2. hidden layer at time t influences the output at time t and hidden layer at time t+1 (and hence the output and loss at t+1).
+
+=== SLIDE 107 ===
+THANK YOU!
+

@@ -1,0 +1,1 @@
+        print(f"Successfully moved note {args.note_id} to folder {folder or '(root)'}")

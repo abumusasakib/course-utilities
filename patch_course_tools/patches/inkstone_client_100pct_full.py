@@ -82,9 +82,23 @@ class InkstoneClient:
             err_msg = e.read().decode("utf-8", errors="ignore")
             raise RuntimeError(f"Inkstone HTTP {e.code}: {err_msg}")
 
-    def list_notes(self, limit: int = 50) -> List[Dict[str, Any]]:
-        res = self.call_tool("list_notes", {"limit": limit})
-        return res.get("notes", []) if isinstance(res, dict) else []
+    def list_notes(self, limit: int = 50, fetch_all: bool = True) -> List[Dict[str, Any]]:
+        notes = []
+        cursor = None
+        while True:
+            args = {"limit": min(limit, 50)}
+            if cursor:
+                args["cursor"] = cursor
+            res = self.call_tool("list_notes", args)
+            if isinstance(res, dict):
+                batch = res.get("notes", [])
+                notes.extend(batch)
+                cursor = res.get("next_cursor")
+                if not fetch_all or not cursor or (limit and len(notes) >= limit):
+                    break
+            else:
+                break
+        return notes[:limit] if limit and not fetch_all else notes
 
     def get_note(self, note_id: str) -> Dict[str, Any]:
         return self.call_tool("read_note", {"note_id": note_id})
@@ -99,7 +113,7 @@ class InkstoneClient:
             args["folder_id"] = folder_id
         return self.call_tool("create_note", args)
 
-    def edit_note(self, note_id: str, expected_rev: int, operation: str, text: str) -> Dict[str, Any]:
+    def edit_note(self, note_id: str, expected_rev: int, operation: str, text: str, old_text: Optional[str] = None, title: Optional[str] = None) -> Dict[str, Any]:
         args = {
             "note_id": note_id,
             "expected_rev": expected_rev,
@@ -107,7 +121,29 @@ class InkstoneClient:
             "text": text,
             "operation_id": f"edit-{uuid.uuid4().hex[:12]}"
         }
+        if title is not None:
+            args["title"] = title
+        if operation == "replace" and old_text is not None:
+            args["old_text"] = old_text
         return self.call_tool("edit_note", args)
+
+    def update_note(self, note_id: str, content: str, title: Optional[str] = None, folder_id: Optional[str] = None) -> Dict[str, Any]:
+        note = self.get_note(note_id)
+        cur_rev = note.get("rev", 1)
+        res = self.edit_note(
+            note_id=note_id,
+            expected_rev=cur_rev,
+            operation="replace_all",
+            text=content,
+            title=title
+        )
+        if folder_id:
+            try:
+                new_rev = res.get("note", {}).get("rev", cur_rev + 1)
+                self.organize_note(note_id=note_id, expected_rev=new_rev, folder_id=folder_id)
+            except Exception as e:
+                print(f"Warning: organize_note for {note_id} returned {e}")
+        return res
 
     def list_attachments(self, limit: int = 50) -> List[Dict[str, Any]]:
         res = self.call_tool("list_attachments", {"limit": limit})
@@ -204,6 +240,9 @@ def main():
     move_p = subparsers.add_parser("move", help="Move note to a folder")
     move_p.add_argument("note_id", help="Target note ID")
     move_p.add_argument("folder_id", help="Target folder ID (or 'root' to unfile)")
+    # Subcommand: deduplicate
+    dedup_p = subparsers.add_parser("deduplicate", help="Detect and move duplicate notes to Trash folder")
+    dedup_p.add_argument("--dry-run", action="store_true", help="Report duplicates without moving")
 
     args = parser.parse_args()
 
@@ -261,6 +300,40 @@ def main():
         folder = None if args.folder_id.lower() == "root" else args.folder_id
         client.organize_note(note_id=args.note_id, expected_rev=cur_rev, folder_id=folder)
         print(f"Successfully moved note {args.note_id} to folder {folder or '(root)'}")
+
+    elif args.command == "deduplicate":
+        all_notes = client.list_notes()
+        folders = {f["id"]: f.get("name") for f in client.list_folders()}
+        trash_id = next((fid for fid, name in folders.items() if name.lower() == "trash"), None)
+        title_groups = {}
+        for n in all_notes:
+            t = n.get("title", "").strip()
+            if not t:
+                continue
+            title_groups.setdefault(t, []).append(n)
+        
+        dup_count = 0
+        for title, group in title_groups.items():
+            if len(group) > 1:
+                dup_count += len(group) - 1
+                print(f"Duplicate found for '{title}': {len(group)} instances")
+                # Keep the first note (or one with folder_id), trash the others
+                target = next((x for x in group if x.get("folder_id") and x.get("folder_id") != trash_id), group[0])
+                for item in group:
+                    if item["id"] == target["id"]:
+                        print(f"  [KEEP]  {item['id']} (rev {item.get('rev', 1)})")
+                    else:
+                        print(f"  [TRASH] {item['id']} (rev {item.get('rev', 1)})")
+                        if not args.dry_run and trash_id:
+                            try:
+                                client.organize_note(item["id"], item.get("rev", 1), folder_id=trash_id)
+                                print(f"    Moved {item['id']} to Trash")
+                            except Exception as e:
+                                print(f"    Failed to move {item['id']}: {e}")
+        if dup_count == 0:
+            print("No duplicates detected.")
+        else:
+            print(f"Processed {dup_count} duplicate note(s).")
 
 
 if __name__ == "__main__":

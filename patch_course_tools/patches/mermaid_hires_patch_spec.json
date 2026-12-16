@@ -1,0 +1,8 @@
+[
+  {
+    "action": "replace_snippet",
+    "target": "    base64_string = base64.urlsafe_b64encode(code_bytes).decode('utf-8').rstrip('=')\n    url = f\"https://mermaid.ink/img/{base64_string}?bgColor=!white\"\n    req = urllib.request.Request(\n        url,\n        headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}\n    )",
+    "replacement": "    base64_string = base64.urlsafe_b64encode(code_bytes).decode('utf-8').rstrip('=')\n    # Render at high resolution: scale=3 with width=1200 for crisp, vector-grade print quality\n    url = f\"https://mermaid.ink/img/{base64_string}?bgColor=!white&width=1200&scale=3\"\n    req = urllib.request.Request(\n        url,\n        headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}\n    )",
+    "check_snippet": "width=1200&scale=3"
+  }
+]

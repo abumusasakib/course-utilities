@@ -1,0 +1,2054 @@
+Total slides: 107
+
+=== SLIDE 1 ===
+[IMAGE OCR]:
+PLDT Costing
+Deep Sequence Modeling
+
+Ava Soleimany
+MIT 6.8191
+January 27,2020
+
+IntroToDeepLearning.com
+
+ite 65191 Introduction to Deep Learning MIT
+i @ introtodeeplearningcom WW @MITDeepLearning 4 p2 E ECS
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 2 ===
+[IMAGE OCR]:
+Given an image of a ball, i oe,
+can you predict where it will go next? “eran
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 3 ===
+[IMAGE OCR]:
+Given an image of a ball, Nit 2,
+can you predict where it will go next? earning
+
+<g.
+\
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 4 ===
+[IMAGE OCR]:
+Given an image of a ball, TL Thaw
+ji . . ) Il Learning
+can you predict where it will go next?
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 5 ===
+[IMAGE OCR]:
+Given an image of a ball, io
+F . . ,) I Learning
+can you predict where it will go next?
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 6 ===
+[IMAGE OCR]:
+Sequences in the Wild
+
+Deep
+I Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 7 ===
+[IMAGE OCR]:
+Sequences in the Wild
+
+Deep
+I Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 8 ===
+[IMAGE OCR]:
+Sequences in the Wild
+
+Deep
+I 1 Learning
+
+6.S191 Introduction to Deep Learning
+
+IntroToDeepLearning.com
+Text
+
+E5191 iroducton to Deep Learing
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 9 ===
+[IMAGE OCR]:
+Sequences in the Wild
+
+Deep
+] Learning
+
+character: 6.5 | 9 |
+
+wor: Introduction to Deep Learning
+
+IntroToDeepLearning.com
+Text
+
+65191 Introduction to Deep Leaming
+deen [TDeepLeamin
+
+eS
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 10 ===
+[IMAGE OCR]:
+UTET Cosning
+
+A Sequence Modeling Problem:
+Predict the Next Word
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 11 ===
+[IMAGE OCR]:
+A Sequence Modeling Problem: Predict the Next Word
+
+Deep
+l Learning
+
+“This morning | took my cat for a walk.”
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 12 ===
+[IMAGE OCR]:
+A Sequence Modeling Problem: Predict the Next Word Deep
+
+] Learning
+
+aL
+“This morning | took my cat for a walk.”
+given these words
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 13 ===
+[IMAGE OCR]:
+A Sequence Modeling Problem: Predict the Next Word Deep
+
+] Learning
+
+aL
+“This morning | took my cat for a walk.”
+given these words
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 14 ===
+[IMAGE OCR]:
+Idea #1: Use a Fixed Window
+
+“This morning | took my cat for a walk.”
+
+given these
+two words
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 15 ===
+[IMAGE OCR]:
+Idea #1: Use a Fixed Window —_
+jt] Deep
+
+. ; I! Learning
+
+“This morning | took my cat for a walk.”
+
+given these
+two words
+
+‘
+
+One-hot feature encoding: tells us what each word is
+
+[1000001000]
+
+for a
+
+IntroToDeepLearning.com
+prediction
+
+jacion to Deep Leaming
+om _W GMITDeepLeamin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 16 ===
+[IMAGE OCR]:
+Problem #1: Can’t Model Long-Term Dependencies
+
+Deep
+1 Learning
+
+“France is where | grew up, but | now live in Boston. | speak fluent __?
+
+ay Jaime sini ©
+We need information from the distant past to accurately
+
+predict the correct word.
+
+IntroToDeepLearning.com
+
+65191 Introduction to Deep Leaming
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 17 ===
+[IMAGE OCR]:
+Idea #2: Use Entire Sequence as Set of Counts Deep
+
+I! Learning
+
+“This morning | took my cat for a”
+
+“bag of words”
+
+[0100100...00110001]
+
+prediction IntroToDeepLearning.com
+
+65191 Introduction to Deep Learing
+: com Learn
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 18 ===
+[IMAGE OCR]:
+Problem #2: Counts Don’t Preserve Order
+
+Deep
+] Learning
+
+aL
+— | The food was good, not bad at all.
+
+VS.
+
+The food was bad, not good at all. aN
+
+IntroToDeepLearning.com
+
+65191 Introduction to Deep Learing
+‘odeepleamingcom i @MITDeepLeamin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 19 ===
+[IMAGE OCR]:
+Idea #3: Use a Really Big Fixed Window
+
+Deep
+1 Learning
+
+“This morning | took my cat for a walk.”
+
+given these
+words
+[10000000010010001000 on ||
+morning took this
+prediction IntroToDeepLearning.com
+
+6SI9 Introduction to Deep Learing
+2 com _ GMITD
+
+eS
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 20 ===
+[IMAGE OCR]:
+[10000
+
+this
+
+Each of these inputs has a separate parameter:
+
+[
+
+Things we learn about the sequence won't transfer if
+they appear elsewhere in the sequence.
+
+Problem #3: No Parameter Sharing
+
+0010001000
+
+0010001000 10000
+
+Deep
+1 Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 21 ===
+[IMAGE OCR]:
+To model sequences, we need to:
+
+Ue
+Ds
+ED
+
+Handle variable-length sequences
+Track long-term dependencies
+Maintain information about order
+
+Share parameters across the sequence
+
+Sequence Modeling: Design Criteria
+
+| I | I I cowrhing
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 22 ===
+[IMAGE OCR]:
+Sequence Modeling: Design Criteria
+
+To model sequences, we need to:
+
+Ue
+2
+a
+
+Handle variable-length sequences [aaa
+Track long-term dependencies RNN
+Maintain information about order
+
+Share parameters across the sequence
+
+Today: Recurrent Neural Networks (RNNs) as
+an approach to sequence modeling problems
+
+jon to Deep Leaming
+n__W @MiTDeepLeamin
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 23 ===
+[IMAGE OCR]:
+UNDE Cosning
+
+Recurrent Neural Networks (RNNs)
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 24 ===
+[IMAGE OCR]:
+Standard Feed-Forward Neural Network
+
+Deep
+I Learning
+
+x
+
+One to One
+
+‘Vanill" neural network IntroToDeepLearning.com
+
+E5191 iroducton to Deep Leaming
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 25 ===
+[IMAGE OCR]:
+=
+
+Recurrent Neural Networks for Sequence Modeling
+
+I
+
+x
+
+One to One
+
+Vanilla” neural network
+
+Many to One
+Sentiment Classification
+
+65191 Introduction to Deep Learing
+
+Deep
+l Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 26 ===
+[IMAGE OCR]:
+=
+
+Recurrent Neural Networks for Sequence Modeling
+
+I
+
+x
+
+One to One
+
+Vanilla” neural network
+
+rt f rt f
+
+Many to One Many to Many
+Sentiment Classification Music Generation
+6.S191 Lab!
+
+65191 Introduction to
+
+Deep
+1 Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 27 ===
+[IMAGE OCR]:
+Recurrent Neural Networks for Sequence Modeling
+
+... and many other
+stat architectures and
+rT ? f ir tf
+
+Deep
+1 Learning
+
+=
+
+1 applications
+
+x
+
+One to One
+
+Vanilla” neural network
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 28 ===
+[IMAGE OCR]:
+Standard “Vanilla” Neural Network
+
+Deep
+] Learning
+
+output vector Vt
+
+input vector X¢
+IntroToDeepLearning.com
+
+@SID1 miredacton to Deep Li
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 29 ===
+[IMAGE OCR]:
+Recurrent Neural Network (RNN)
+
+Deep
+l Learning
+
+output vector Vt
+
+input vector X¢
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 30 ===
+[IMAGE OCR]:
+Recurrent Neural Network (RNN) p77 Deep
+| | I l Learning
+output vector bY Apply a recurrence relation at every
+g time step to process a sequence:
+
+input vector = X¢
+IntroToDeepLearning.com
+
+65191 Introduction to Deep Learing
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 31 ===
+[IMAGE OCR]:
+Recurrent Neural Network (RNN)
+
+Deep
+l Learning
+
+output vector Vt Apply a recurrence relation at every
+
+time step to process a sequence:
+[ RNN i
+
+he = fw (hte-1) Xt)
+hy
+
+Fecurrent cell
+
+input vector = X¢
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 32 ===
+[IMAGE OCR]:
+Recurrent Neural Network (RNN)
+
+Deep
+l Learning
+
+output vector Vt Apply a recurrence relation at every
+
+time step to process a sequence:
+f RNN i
+
+a fw) (he-1, Xt)
+he parameterized
+
+cell state function
+by W
+
+fecurrent cell
+
+input vector = X¢
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 33 ===
+[IMAGE OCR]:
+Recurrent Neural Network (RNN)
+
+Deep
+l Learning
+
+output vector Vt Apply a recurrence relation at every
+time step to process a sequence:
+
+Ae] = [fw\ (hea) Xt)
+
+cell state function
+parameterized
+byW
+
+input vector X¢
+IntroToDeepLearning.com
+
+65191 Introduction to Deep Learing
+. om _ GMiTDeeple:
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 34 ===
+[IMAGE OCR]:
+Recurrent Neural Network (RNN) Lz" Deep
+| l I I Learning
+output vector vt Apply a recurrence relation at every
+time step to process a sequence:
+
+cell state function input vector at
+parameterized time step t
+byW
+
+input vector X¢
+IntroToDeepLearning.com
+
+6SI91 Introduction to Deep Learing
+. ngcom WF @MITDeepLeamin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 35 ===
+[IMAGE OCR]:
+Recurrent Neural Network (RNN)
+
+Apply a recurrence relation at every
+time step to process a sequence:
+
+output vector Vt
+
+cell state function input vector at
+recurent cell ht parameterized time step t
+byW
+
+Note: the same function and set of
+
+input vector = X_ parameters are used at every time step
+
+troduction to Deep Leaming
+
+iy Deep
+e
+| I I Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 36 ===
+[IMAGE OCR]:
+| lil Learning
+
+my_xnn = RNN() output vector
+hidden state = [0, 0, 0, 0]
+
+sentence = ["I", "love", "recurrent", "neural"]
+
+for word is sentence: RNN
+
+prediction, hidden_state - my_rnn(word, hidden_state) recurrent cell
+
+next_word prediction = prediction
+
+input vector
+
+IntroToDeepLearning.com
+
+= €SI9T introduction to Deep Learing on
+hii = TBlisrosocecplesringcom YF @MITDeepLeaming iad
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 37 ===
+Recurrent Neural Networks (RNNs)
+Any network that contains a cycle within its network connections.
+The value of some unit is directly, or indirectly, dependent on its own earlier outputs as an input.
+
+=== SLIDE 38 ===
+Simple Recurrent Nets
+xt
+yt
+ht
+The hidden layer has a recurrence as part of its input
+The activation value ht depends on xt but also ht-1!
+
+=== SLIDE 39 ===
+Forward inference in simple RNNs
+Very similar to the feedforward networks we've seen!
+
+=== SLIDE 40 ===
+Simple recurrent neural network illustrated as a feedforward network
+
+=== SLIDE 41 ===
+W, the weights from the input layer to the hidden layer, 
+U, the weights from the previous hidden layer to the current hidden layer, 
+V, the weights from the hidden layer to the output layer.
+Simple recurrent neural network illustrated as a feedforward network
+
+=== SLIDE 42 ===
+Inference has to be incremental
+Computing h at time t requires that we first computed h at the previous time step!
+
+=== SLIDE 43 ===
+Training in simple RNNs
+Just like feedforward training:
+training set, 
+a loss function, 
+backpropagation 
+
+Weights that need to be updated:
+W, the weights from the input layer to the hidden layer, 
+U, the weights from the previous hidden layer to the current hidden layer, 
+V, the weights from the hidden layer to the output layer.
+
+=== SLIDE 44 ===
+Training in simple RNNs: unrolling in time
+Unlike feedforward networks:
+1. To compute loss function for the output at time t we need the hidden layer from time t − 1. 
+2. hidden layer at time t influences the output at time t and hidden layer at time t+1 (and hence the output and loss at t+1).
+
+=== SLIDE 45 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
+Deep
+] Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 46 ===
+[IMAGE OCR]:
+: Computational Graph Across Time Dee
+p
+
+l Learning
+
+am. = __s Represent as computational graph unrolled across time
+
+IntroToDeepLearning.com
+Xt
+
+6SI91 Introduction to Deep Li
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 47 ===
+[IMAGE OCR]:
+: Computational Graph Across Time Dee
+p
+
+I! Learning
+
+Vt Yo
+IntroToDeepLearning.com
+Xt Xo
+
+6SI91 Introduction to Deep Learing
+‘odeepleamingcom _ @MITDeepLeamin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 48 ===
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 49 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
++=" Deep
+i! Learning
+
+mel HOH
+
+65191 Introduction to Deep Learing
+‘odeepleamingcom _¥ @MITDeepLeamin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 50 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
+Deep
+I I Learning
+
+IntroToDeepLearning.com
+
+S191 Introduction to Deep Learing
+rotodeeplearringcom Wf GMITDeepLeamir
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 51 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
+Deep
+I I Learning
+
+Mt Yo V1 y2 Vt
+RNN = |
+Whr Wh Wir
+f Warf Warf Werf Wen
+IntroToDeepLearning.com
+Xt Xo x x2 Xt
+
+E5191 iiroducton to Deep Leaming
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 52 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
+Deep
+I I Learning
+
+It Yo Ir y2 It
+W»| wy W»| Way
+RNN = |
+Win Wan Wan
+f Warf Warf Werf Wen
+IntroToDeepLearning.com
+Xt Xo % X2 Xt
+
+6SI91 Introduction to Deep Learing
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 53 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
+Deep
+1 Learning
+
+Re-use the same weight matrices at every time step
+
+Ve So ByT Jo eae VE
+W»| wn We Why
+RNN = |
+Wan War Wan
+t Warf Warf Warf Wan
+IntroToDeepLearning.com
+fe: Xo oe SB Se
+
+@SID1 bireducton t Deep Leaming
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 54 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
+Deep
+1 Learning
+
+Re-use the same weight matrices at every time step
+
+Ve So ByT Jo eae VE
+W»| wn We Why
+RNN = |
+Wan War Wan
+t Warf Warf Warf Wan
+IntroToDeepLearning.com
+fe: Xo oe SB Se
+
+@SID1 bireducton t Deep Leaming
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 55 ===
+[IMAGE OCR]:
+RNN State Update and Output
+
+Deep
+l Learning
+
+output vector Vt
+
+hy
+
+Fecurrent cell
+
+Input Vector
+input vector X¢ Xt
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 56 ===
+[IMAGE OCR]:
+RNN State Update and Output
+
+Deep
+I I Learning
+
+output vector Vt
+
+i 1 Update Hidden State
+RNN
+
+recurrent cell hy ht = tanh(Whphe-1 + WrnXe)
+
+Input Vector
+input vector X¢ Xt
+
+IntroToDeepLearning.com
+
+65191 Introduction to Deep Learing
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 57 ===
+[IMAGE OCR]:
+RNN State Update and Output
+
+output vector Vt
+
+i 1 Update Hidden State
+RNN
+
+recurrent cell hy ht = tanh(Whphe-1 + WrnXe)
+
+jt = Whyht
+
+Input Vector
+input vector X¢ Xt
+
+S191 Introduction to Deep Learing
+rode com WF
+
+Deep
+I I Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 58 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
+—> Forward pass
+
+Deep
+I j Learning
+
+Lo Ly Ly Lg
+t t t
+Ie Io ByT Jn
+W»| wy W»|
+RNN = |
+Whr Wr
+I War] wal Wal
+IntroToDeepLearning.com
+Xt ee Pon ay
+
+65191 Introduction to Deep Learing
+jodeepleamingcom i @MITDeepLeamin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 59 ===
+[IMAGE OCR]:
+RNNs: Computational Graph Across Time
+
+ao
+
+Deep
+I ! Learning
+
+Lo Ly L, L3
+t t t
+Ir Yo jr y2
+W»| wy W»|
+RNN = |
+Wan Wan
+vol Wat Wad
+IntroToDeepLearning.com
+Xt Xo xy x2
+
+6SI91 Introduction to Deep Learing
+‘odeepleamingcom _¥ @MITDeepLeamin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 60 ===
+[IMAGE OCR]:
+RNNs from Scratch
+
+class MyRNNCell(t£.keras. layers Layer):
+
+T io
+
+Learning
+
+def init__(self, rnn_units, input_dim, output_dim):
+super (MyRNNCell, self)._init_()
+
+output vector
+
+self.W_xh = self.add_weight({rnn_units, input_dim])
+self W_hh = self add weight({rnn_units, rnn_units})
+self Why ~ self.add_weight({output_dim, rnn_units])
+
+self.h = tf.2eros({rnn_units, 1]) RNN
+
+recurrent cell
+
+def call(self, x):
+
+self.h = tf.math.tanh( self W_hh * self.h + self.Wxh © x )
+
+output ~ self.W_hy © self-h
+
+input vector
+
+return output, self.h
+
+== 65191 Introduction to Deep Learring —
+a BBiintrotodeepleamingcom = @MITDeepLeaming sil
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 61 ===
+[IMAGE OCR]:
+UTET Cosrning
+
+Backpropagation Through Time (BPTT)
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 62 ===
+[IMAGE OCR]:
+Recall: Backpropagation in Feed Forward Models
+
+Deep
+i! Learning
+
+IntroToDeepLearning.com
+
+GSI91 Introduction to Deep Leaming
+@ in Y @MiTD.
+[IMAGE OCR]:
+har oc
+
+i! Learning
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 63 ===
+[IMAGE OCR]:
+Recall: Backpropagation in Feed Forward Models
+
+Deep
+i! Learning
+
+IntroToDeepLearning.com
+
+T5191 rodacion to Deep Learn
+@i TW Gti TDeopLearing
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 64 ===
+[IMAGE OCR]:
+Recall: Backpropagation in Feed Forward Models
+
+Deep
+i! Learning
+
+IntroToDeepLearning.com
+
+GSI91 Introduction to Deep Leaming
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 65 ===
+[IMAGE OCR]:
+Recall: Backpropagation in Feed Forward Models
+
+GQO00
+TO) OO
+
+Deep
+l Learning
+
+Backpropagation algorithm:
+
+IntroToDeepLearning.com
+
+GSI91 Introduction to Deep Leaming
+Si ¥ oni ning
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 66 ===
+[IMAGE OCR]:
+Recall: Backpropagation in Feed Forward Models
+
+» QQ
+Ts gs
+| |. Take the derivative (gradient) of the
+@) OC loss with respect to each parameter
+© © 2. Shift parameters in order to
+La AK Ap >I
+
+minimize loss
+
+Deep
+i! Learning
+
+Backpropagation algorithm:
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 67 ===
+[IMAGE OCR]:
+RNNs: Backpropagation Through Time
+
+oe
+i
+
+Deep
+] Learning
+
+Lo Ly L2 3
+t t t
+I Yo jr 2 Ie
+Why | | | Why
+RNN = |
+Win Win Win
+f Warf Wraf Weal Wan
+Xt Xo xy X2 Xt
+
+5191 Introduction to Deep Learring
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 68 ===
+[IMAGE OCR]:
+RNNs: Backpropagation Through Time
+
+Deep
+I Learning
+
+—> Forward pass
+
+Backward pass — > L b
+
+Lo Ly L2 L3
+t t t t
+Ie Yo jr 2 Vt
+Why | | Wl Why
+RNN = |
+Win Win Win
+f Warf Wraf Weal Wan
+IntroToDeepLearning.com
+xt Xp Pon W cH
+
+6SI91 Introduction to Deep Leaming
+y¥ ani ni
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 69 ===
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 70 ===
+[IMAGE OCR]:
+RNNs: Backpropagation Through Time
+
+Deep
+l Learning
+
+—> Forward pass
+
+Backward pass — > L L
+
+Lo Ly La L3
+t t t t
+Ie Yo jr Vp Vt
+Why it Why il Why it Why
+RNN = |
+Wan Win Win
+f Warf Wraf Went Wen
+IntroToDeepLearning.com
+Xt Xo xy x2 Xt
+
+GSI91 Introduction to Deep Learning
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 71 ===
+[IMAGE OCR]:
+Standard RNN Gradient Flow
+
+Wanf Wen f Wrn f Wen
+Xp noo Xt
+
+Xo x
+
+Deep
+I Learning
+
+IntroToDeepLearning.com
+
+S191 Introduction to Deep Learring
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 72 ===
+[IMAGE OCR]:
+Standard RNN Gradient Flow = Deep
+
+Learning
+Wanf Wer f Wer f Wen f
+X2 . Xt
+et
+
+Xo x1
+
+Computing the gradient wrt Ag involves many factors of W;,, + repeated gradient computation!
+
+IntroToDeepLearning.com
+
+S191 Introduction to Deep Leamring
+"aM
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 73 ===
+[IMAGE OCR]:
+Standard RNN Gradient Flow: Exploding Gradients
+
+xh
+
+=" Deep
+Learning
+
+Went
+
+Xo xy X2 ane Xt
+
+Computing the gradient wrt Ag involves many factors of W;,, + repeated gradient computation!
+
+Many values > |:
+exploding gradients
+
+IntroToDeepLearning.com
+
+S191 Introduction to Deep Learn
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 74 ===
+[IMAGE OCR]:
+Standard RNN Gradient Flow:Vanishing Gradients = Deep
+
+s >) Learning
+| fo Wan Wan Win
+Wyn Warf Want Wen
+X2 . Xt
+
+Xo x
+
+Computing the gradient wrt Ag involves many factors of W,, + repeated gradient computation!
+
+Many values < |:
+vanishing gradients
+
+IntroToDeepLearning.com
+
+rate 5191 Introduction to Deep Leamring
+iz gcom WW @MITDeepLeamin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 75 ===
+[IMAGE OCR]:
+Standard RNN Gradient Flow:Vanishing Gradients
+
+Deep
+i! Learning
+
+| D.
+0 Jw Wan
+Warf Warf Went
+Xo x x2
+
+Computing the gradient wrt Ag involves many factors of W,, + repeated gradient computation!
+
+Many values < |:
+vanishing gradients
+
+|. Activation function
+2. Weight initialization
+3. Network architecture
+
+IntroToDeepLearning.com
+
+GSI91 Introduction to Deep Leaming
+ningcom @mirt
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 76 ===
+[IMAGE OCR]:
+The Problem of Long-Term Dependencies Deep
+
+l Learning
+
+Why are vanishing gradients a problem?
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 77 ===
+[IMAGE OCR]:
+The Problem of Long-Term Dependencies Deep
+
+i! Learning
+
+Why are vanishing gradients a problem?
+
+Multiply many small numbers together
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 78 ===
+[IMAGE OCR]:
+The Problem of Long-Term Dependencies = Deep
+
+Learning
+Why are vanishing gradients a problem?
+
+Multiply many small numbers together
+
+Errors due to further back time steps
+have smaller and smaller gradients
+
+IntroToDeepLearning.com
+
+GSI91 Introduction to Deep Leaning
+
+ingcom WF GMI
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 79 ===
+[IMAGE OCR]:
+The Problem of Long-Term Dependencies = Deep
+
+Learning
+Why are vanishing gradients a problem?
+
+Multiply many small numbers together
+
+Errors due to further back time steps
+have smaller and smaller gradients
+
+|
+
+Bias parameters to capture short-term
+
+dependencies
+IntroToDeepLearning.com
+
+65191 Introduction to Deep Learning
+pleamingcom — GM
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 80 ===
+[IMAGE OCR]:
+The Problem of Long-Term Dependencies = Deep
+
+"The clouds are in the __” Learning
+Why are vanishing gradients a problem?
+
+Multiply many small numbers together
+
+Errors due to further back time steps
+have smaller and smaller gradients
+
+|
+
+Bias parameters to capture short-term
+
+dependencies
+IntroToDeepLearning.com
+
+BS seco S191 Introduction to Deep Learring
+TE sretnciosy gcom__ GMI
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 81 ===
+[IMAGE OCR]:
+The Problem of Long-Term Dependencies = Deep
+
+"The clouds are in the _" Learning
+Why are vanishing gradients a problem?
+
+Io I In By
+Multiply many small numbers together t t t ? t
+a+ ; - a ;
+
+t
+@sn 4
+Errors due to further back time steps
+
+have smaller and smaller gradients
+
+|
+
+Bias parameters to capture short-term
+
+dependencies
+IntroToDeepLearning.com
+
+GSI91 Introduction to Deep Leaming
+
+y¥ aM
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 82 ===
+[IMAGE OCR]:
+The Problem of Long-Term Dependencies = Deep
+
+“The clouds are in the Learning
+
+Why are vanishing gradients a problem?
+
+Io Bz In 9 By
+Multiply many small numbers together t t t t
+
+60 T 1
+Errors due to further back time steps = ~ ss
+
+have smaller and smaller gradients “I grew up in France, ... and | speak fluent___”
+
+|
+
+Bias parameters to capture short-term
+dependencies
+
+IntroToDeepLearning.com
+
+6SI91 Introduction to Deep Leaming
+n__ @Mr
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 83 ===
+[IMAGE OCR]:
+The Problem of Long-Term Dependencies = Deep
+
+"The clouds are in the _" l Learning
+
+Why are vanishing gradients a problem?
+
+t t t 9 t
+Multiply many small numbers together
+| H ae H a
+
+OO 8 &
+Errors due to further back time steps
+have smaller and smaller gradients “| grew up in France, ... and | speak fluent__
+
+Bias parameters to capture short-term
+dependencies SO ee
+
+GSI91 Introduction to Deep Leaming
+n__¥ @Mi
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 84 ===
+[IMAGE OCR]:
+Trick #1:Activation Functions
+
+UNDT vesrning
+
+10 SS ReLU derivative
+07 Using ReLU prevents
+oe f ‘from shrinking the
+
+gradients when x > 0
+
+tanh derivative
+
+PY sigmoid derivative
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 85 ===
+[IMAGE OCR]:
+Trick #2: Parameter Initialization ge Deep
+| lil Learning
+
+100 - 0)
+
+Initiali ights to identity matri ot ce oD
+
+nitialize weights to identity matrix _joo1- 0
+Initialize biases to zero 3
+
+0 0 0 1
+
+GSI91 Introduction to Deep Leaming
+om WF @MITDeepLearnin
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 86 ===
+[IMAGE OCR]:
+Solution #3: Gated Cells
+
+Idea: use a more complex recurrent unit with gates to
+control what information is passed through
+
+UNDE cestrin
+gs
+
+gated cell
+LSTM, GRU, etc.
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 87 ===
+[IMAGE OCR]:
+Solution #3: Gated Cells
+
+Idea: use a more complex recurrent unit with gates to
+control what information is passed through
+
+nt css,
+e
+| i! Learning
+
+gated cell
+LSTM, GRU, etc.
+
+Long Short Term Memory (LSTMs) networks rely on a gated cell to r
+track information throughout many time steps. IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 88 ===
+[IMAGE OCR]:
+==" Deep
+[| l ] Learning
+
+Long Short Term Memory (LSTM) Networks
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 89 ===
+[IMAGE OCR]:
+Standard RNN a
+
+| Deep
+In a standard RNN, repeating modules contain a simple computation node i! Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 90 ===
+[IMAGE OCR]:
+Standard RNN =p
+eep
+
+In a standard RNN, repeating modules contain a simple computation node Learning
+
+xt
+
+IntroToDeepLearning.com
+
+6SI91 Introduction to Deep Leaming
+
+com GMI
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 91 ===
+[IMAGE OCR]:
+Long Short Term Memory (LSTMs)
+
+LSTM modules contain computational blocks that control information flow
+
+Vt
+
+Ct
+$
+8) cc)
+(alte cern (2)
+a
+
+Xt
+
+LSTM cells are able to track information throughout many timesteps
+
+of t£-keras. layers. LSTM(num_units)
+
+jon to Dees
+
+it cc,
+e
+| i! Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 92 ===
+[IMAGE OCR]:
+Long Short Term Memory (LSTMs) lip Dee
+i Learning
+Information is added or removed through structures called gates
+
+0)
+[o
+
+Gates optionally let information through, for example via a
+
+. A Wie IntroToDeepLearning.com
+sigmoid neural net layer and pointwise multiplication
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 93 ===
+[IMAGE OCR]:
+Long Short Term Memory (LSTMs)
+How do LSTMs work?
+1) Forget 2) Store 3) Update 4) Output
+
+Deep
+l Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 94 ===
+[IMAGE OCR]:
+Long Short Term Memory (LSTMs)
+
+| | | 5 _ Deep
+1) Forget 2) Store 3) Update 4) Output i! Learning
+
+LSTMs forget irrelevant parts of the previous state
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 95 ===
+[IMAGE OCR]:
+Long Short Term Memory (LSTMs)
+
+| | | 5. Deep
+|) Forget 2) Store 3) Update 4) Output i! Learning
+
+LSTMs store relevant new information into the cell state
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 96 ===
+[IMAGE OCR]:
+Long Short Term Memory (LSTMs)
+
+|) Forget 2) Store 3) Update 4) Output
+LSTMs selectively update cell state values
+
+Deep
+1 Learning
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 97 ===
+[IMAGE OCR]:
+Long Short Term Memory (LSTMs)
+
+|) Forget 2) Store 3) Update 4) Output
+The output gate controls what information is sent to the next time step
+
+Deep
+i! Learning
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 98 ===
+[IMAGE OCR]:
+Long Short Term Memory (LSTMs)
+
+1) Forget 2) Store 3) Update 4) Output
+
+Deep
+] Learning
+
+Ct-1
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 99 ===
+[IMAGE OCR]:
+LSTM Gradient Flow
+
+| | I I I coatins
+
+Uninterrupted gradient flow!
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 100 ===
+[IMAGE OCR]:
+LSTMs: Key Concepts
+
+Deep
+] Learning
+
+5191 Introduction to Deep Learring
+com WP @MiTDeepLeami
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 101 ===
+[IMAGE OCR]:
+LSTMs: Key Concepts
+
+Deep
+i! Learning
+
+|. Maintain a separate cell state from what is outputted
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 102 ===
+[IMAGE OCR]:
+LSTMs: Key Concepts
+
+Deep
+] Learning
+
+"hi
+|. Maintain a separate cell state from what is outputted
+
+2. Use gates to control the flow of information
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 103 ===
+[IMAGE OCR]:
+LSTMs: Key Concepts
+
+= Deep
+Learning
+
+|. Maintain a separate cell state from what is outputted
+2. Use gates to control the flow of information
+
++ Forget gate gets rid of irrelevant information
+
+IntroToDeepLearning.com
+
+GSI91 Introduction to Deep Leaming
+ningcom —_ GMI
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 104 ===
+[IMAGE OCR]:
+LSTMs: Key Concepts
+
+= Deep
+Learning
+
+|. Maintain a separate cell state from what is outputted
+2. Use gates to control the flow of information
++ Forget gate gets rid of irrelevant information
+
+* Store relevant information from current input
+
+IntroToDeepLearning.com
+
+GSI91 Introduction to Deep Leaming
+ningcom —_ GMI
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 105 ===
+[IMAGE OCR]:
+LSTMs: Key Concepts
+
+Deep
+i! Learning
+
+|. Maintain a separate cell state from what is outputted
+2. Use gates to control the flow of information
+* Forget gate gets rid of irrelevant information
+
+* Store relevant information from current input
+
+* Selectively update cell state
+
+IntroToDeepLearning.com
+
+crate S191 Introduction to Deep Leamring
+(t= ningcom WF @MITDeepLearning
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 106 ===
+[IMAGE OCR]:
+LSTMs: Key Concepts
+
+Deep
+Learning
+
+|. Maintain a separate cell state from what is outputted
+2. Use gates to control the flow of information
+
+* Forget gate gets rid of irrelevant information
+
+* Store relevant information from current input
+
+* Selectively update cell state
+
+* Output gate returns a filtered version of the cell state
+
+IntroToDeepLearning.com
+[IMAGE OCR]:
+har oc
+
+i! Learning
+
+=== SLIDE 107 ===
+THANK YOU!
+

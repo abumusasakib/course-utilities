@@ -27,6 +27,16 @@ import json
 from pathlib import Path
 from typing import List, Optional
 
+# Automatically load D:\courses\utilities\.env if present
+env_path = Path(__file__).resolve().parent.parent / ".env"
+if env_path.exists():
+    with open(env_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
 try:
     from notes_sync.inkstone_client import InkstoneClient
     from notes_sync.memos_client import MemosAPI, MemosSQLite
@@ -174,10 +184,20 @@ def sync_local_to_inkstone(dir_path: str, tags: Optional[str], folder_name: Opti
         content = f"---\ntags: [{tag_str}]\n---\n\n{content}"
 
         # Check if note already exists by title to update rather than duplicate
-        existing_note = next((n for n in client.list_notes(limit=100) if n.get("title") == clean_title), None)
-        if existing_note:
-            res = client.update_note(note_id=existing_note["id"], content=content, title=clean_title, folder_id=folder_id)
-            print(f"Updated existing note '{basename}' ({existing_note['id']})")
+        existing_notes = [n for n in client.list_notes() if n.get("title") == clean_title and n.get("folder_id") != "01m663bcat5w6pcagmdj5hgzz4"]
+        if existing_notes:
+            # Pick note already in target folder if present, otherwise latest note
+            target_note = next((n for n in existing_notes if folder_id and n.get("folder_id") == folder_id), existing_notes[0])
+            res = client.update_note(note_id=target_note["id"], content=content, title=clean_title, folder_id=folder_id)
+            print(f"Updated existing note '{basename}' ({target_note['id']})")
+            # Archive extra duplicates if found
+            for dup in existing_notes:
+                if dup["id"] != target_note["id"]:
+                    try:
+                        client.organize_note(dup["id"], dup.get("rev", 1), folder_id="01m663bcat5w6pcagmdj5hgzz4")
+                        print(f"Moved duplicate note {dup['id']} to Trash")
+                    except Exception as e:
+                        print(f"Notice: could not move duplicate {dup['id']} to trash: {e}")
         else:
             res = client.create_note(title=clean_title, content=content, folder_id=folder_id)
             note_id = res.get("id") if isinstance(res, dict) else res
@@ -206,12 +226,19 @@ def sync_single_note_to_inkstone(file_path: str, tags: Optional[str] = None, tit
         return res
     else:
         # Check if note exists by title
-        notes = client.list_notes(limit=100)
-        existing = next((n for n in notes if n.get("title") == clean_title), None)
-        if existing:
-            nid = existing["id"]
+        existing_notes = [n for n in client.list_notes() if n.get("title") == clean_title and n.get("folder_id") != "01m663bcat5w6pcagmdj5hgzz4"]
+        if existing_notes:
+            target_note = next((n for n in existing_notes if folder_id and n.get("folder_id") == folder_id), existing_notes[0])
+            nid = target_note["id"]
             res = client.update_note(note_id=nid, content=content, title=clean_title, folder_id=folder_id)
             print(f"Updated existing Inkstone note {nid} ({clean_title})")
+            for dup in existing_notes:
+                if dup["id"] != nid:
+                    try:
+                        client.organize_note(dup["id"], dup.get("rev", 1), folder_id="01m663bcat5w6pcagmdj5hgzz4")
+                        print(f"Moved duplicate note {dup['id']} to Trash")
+                    except Exception as e:
+                        print(f"Notice: could not move duplicate {dup['id']} to trash: {e}")
             return res
         else:
             res = client.create_note(title=clean_title, content=content, folder_id=folder_id)
@@ -243,62 +270,20 @@ def sync_single_note_to_memos_ssh(file_path: str, tags: Optional[str] = None, ti
     remote_json = "/tmp/memos_single_sync_payload.json"
     remote_script = "/tmp/memos_single_sync_runner.py"
 
-    runner_py = f"""
-import sqlite3, json, uuid, time, re
-
-with open("{remote_json}", "r", encoding="utf-8") as f:
-    items = json.load(f)
-
-conn = sqlite3.connect("{remote_db}")
-cur = conn.cursor()
-for item in items:
-    now = int(time.time())
-    content = item['content']
-    title = item['title']
-    target_id = item.get('memo_id')
-    tag_matches = re.findall(r'(?:^|\\s)#([a-zA-Z0-9_\\u4e00-\\u9fa5]+)', content)
-    tags = list(dict.fromkeys(tag_matches))
-    payload = json.dumps({{"tags": tags, "property": {{}}}}, ensure_ascii=False)
-
-    if target_id is not None:
-        cur.execute('''
-            UPDATE memo SET content = ?, payload = ?, updated_ts = ? WHERE id = ?
-        ''', (content, payload, now, target_id))
-        print("Updated memo ID " + str(target_id) + " (" + title + ")")
-    else:
-        cur.execute("SELECT id FROM memo WHERE content LIKE ? AND row_status = 'NORMAL'", ('%# ' + title + '%',))
-        row = cur.fetchone()
-        if row:
-            cur.execute('''
-                UPDATE memo SET content = ?, payload = ?, updated_ts = ? WHERE id = ?
-            ''', (content, payload, now, row[0]))
-            print("Updated existing memo ID " + str(row[0]) + " (" + title + ")")
-        else:
-            uid = uuid.uuid4().hex[:16]
-            cur.execute('''
-                INSERT INTO memo (uid, creator_id, created_ts, updated_ts, row_status, content, visibility, pinned, payload)
-                VALUES (?, 1, ?, ?, 'NORMAL', ?, 'PRIVATE', 0, ?)
-            ''', (uid, now, now, content, payload))
-            print("Inserted new memo (" + title + ", UID: " + uid + ")")
-conn.commit()
-conn.close()
-"""
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as pf:
-        pf.write(runner_py)
-        tmp_py = pf.name
+    runner_script_local = os.path.join(os.path.dirname(__file__), "memos_remote_runner.py")
+    if not os.path.exists(runner_script_local):
+        raise FileNotFoundError(f"Remote memos runner script not found at {runner_script_local}")
 
     try:
         key_arg = f"-i {ssh_key}" if ssh_key else ""
         subprocess.check_call(f'scp {key_arg} "{tmp_json}" {ssh_user}@{ssh_host}:{remote_json}', shell=True)
-        subprocess.check_call(f'scp {key_arg} "{tmp_py}" {ssh_user}@{ssh_host}:{remote_script}', shell=True)
-        cmd = f'ssh {key_arg} {ssh_user}@{ssh_host} "python3 {remote_script} && rm -f {remote_json} {remote_script}"'
+        subprocess.check_call(f'scp {key_arg} "{runner_script_local}" {ssh_user}@{ssh_host}:{remote_script}', shell=True)
+        cmd = f'ssh {key_arg} {ssh_user}@{ssh_host} "python3 {remote_script} --payload {remote_json} --db {remote_db} && rm -f {remote_json} {remote_script}"'
         subprocess.check_call(cmd, shell=True)
         print("Single memo SSH sync completed successfully.")
     finally:
         if os.path.exists(tmp_json):
             os.remove(tmp_json)
-        if os.path.exists(tmp_py):
-            os.remove(tmp_py)
 
 
 def sync_local_to_memos_ssh(dir_path: str, tags: Optional[str], ssh_host: str, ssh_user: str, ssh_key: str, remote_db: str, memos_url: str = "http://100.115.216.109:5230", memos_token: str = "your_memos_pat_token_here"):
@@ -334,55 +319,21 @@ def sync_local_to_memos_ssh(dir_path: str, tags: Optional[str], ssh_host: str, s
     remote_json = "/tmp/memos_sync_payload.json"
     remote_script = "/tmp/memos_sync_runner.py"
 
-    runner_py = f"""
-import sqlite3, json, uuid, time, re
-
-with open("{remote_json}", "r", encoding="utf-8") as f:
-    items = json.load(f)
-
-conn = sqlite3.connect("{remote_db}")
-cur = conn.cursor()
-for item in items:
-    now = int(time.time())
-    content = item['content']
-    title = item['title']
-    tag_matches = re.findall(r'(?:^|\\s)#([a-zA-Z0-9_\\u4e00-\\u9fa5]+)', content)
-    tags = list(dict.fromkeys(tag_matches))
-    payload = json.dumps({{"tags": tags, "property": {{}}}}, ensure_ascii=False)
-    cur.execute("SELECT id FROM memo WHERE content LIKE ? AND row_status = 'NORMAL'", ('%# ' + title + '%',))
-    row = cur.fetchone()
-    if row:
-        cur.execute('''
-            UPDATE memo SET content = ?, payload = ?, updated_ts = ? WHERE id = ?
-        ''', (content, payload, now, row[0]))
-        print(f"Updated: {{title}} (ID: {{row[0]}}, Tags: {{tags}})")
-    else:
-        uid = uuid.uuid4().hex[:16]
-        cur.execute('''
-            INSERT INTO memo (uid, creator_id, created_ts, updated_ts, row_status, content, visibility, pinned, payload)
-            VALUES (?, 1, ?, ?, 'NORMAL', ?, 'PRIVATE', 0, ?)
-        ''', (uid, now, now, content, payload))
-        print(f"Inserted: {{title}} (UID: {{uid}}, Tags: {{tags}})")
-conn.commit()
-conn.close()
-"""
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as pf:
-        pf.write(runner_py)
-        tmp_py = pf.name
+    runner_script_local = os.path.join(os.path.dirname(__file__), "memos_remote_runner.py")
+    if not os.path.exists(runner_script_local):
+        raise FileNotFoundError(f"Remote memos runner script not found at {runner_script_local}")
 
     try:
         key_arg = f"-i {ssh_key}" if ssh_key else ""
         subprocess.check_call(f'scp {key_arg} "{tmp_json}" {ssh_user}@{ssh_host}:{remote_json}', shell=True)
-        subprocess.check_call(f'scp {key_arg} "{tmp_py}" {ssh_user}@{ssh_host}:{remote_script}', shell=True)
+        subprocess.check_call(f'scp {key_arg} "{runner_script_local}" {ssh_user}@{ssh_host}:{remote_script}', shell=True)
         
-        cmd = f'ssh {key_arg} {ssh_user}@{ssh_host} "python3 {remote_script} && rm -f {remote_json} {remote_script}"'
+        cmd = f'ssh {key_arg} {ssh_user}@{ssh_host} "python3 {remote_script} --payload {remote_json} --db {remote_db} && rm -f {remote_json} {remote_script}"'
         subprocess.check_call(cmd, shell=True)
         print("Memos SSH synchronization completed successfully.")
     finally:
         if os.path.exists(tmp_json):
             os.remove(tmp_json)
-        if os.path.exists(tmp_py):
-            os.remove(tmp_py)
 
 
 def main():
@@ -395,7 +346,7 @@ def main():
     l2i.add_argument("--tags", help="Comma-separated tags (e.g. 'CSE905,lecture-notes')")
     l2i.add_argument("--folder", help="Destination folder in Inkstone")
     l2i.add_argument("--parent-folder", help="Optional parent folder in Inkstone")
-    l2i.add_argument("--url", default=os.getenv("INKSTONE_URL", "https://inkstone.sakib3963.workers.dev"), help="Inkstone base URL")
+    l2i.add_argument("--url", default=os.getenv("INKSTONE_URL", "https://inkstone.retail-tech.workers.dev"), help="Inkstone base URL")
     l2i.add_argument("--key", default=os.getenv("INKSTONE_API_KEY", "your_inkstone_api_key_here"), help="Inkstone API key")
 
     # Subcommand: note-to-inkstone
@@ -405,7 +356,7 @@ def main():
     n2i.add_argument("--tags", help="Comma-separated tags (e.g. 'CSE907,midterm')")
     n2i.add_argument("--note-id", help="Target note ID to update")
     n2i.add_argument("--folder-id", help="Destination folder ID")
-    n2i.add_argument("--url", default=os.getenv("INKSTONE_URL", "https://inkstone.sakib3963.workers.dev"), help="Inkstone base URL")
+    n2i.add_argument("--url", default=os.getenv("INKSTONE_URL", "https://inkstone.retail-tech.workers.dev"), help="Inkstone base URL")
     n2i.add_argument("--key", default=os.getenv("INKSTONE_API_KEY", "your_inkstone_api_key_here"), help="Inkstone API key")
 
     # Subcommand: note-to-memos

@@ -1,0 +1,1236 @@
+--- SLIDE 1 ---
+   PLDT Costing
+   Deep Sequence Modeling
+   Ava Soleimany
+   MIT 6.8191
+   January 27,2020
+   IntroToDeepLearning.com
+   i @ introtodeeplearningcom WW @MITDeepLearning 4 p2 E ECS
+   har oc
+   i! Learning
+
+--- SLIDE 2 ---
+   Given an image of a ball, i oe,
+   can you predict where it will go next? “eran
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+   har oc
+   i! Learning
+
+--- SLIDE 3 ---
+   Given an image of a ball, Nit 2,
+   can you predict where it will go next? earning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 4 ---
+   Given an image of a ball, TL Thaw
+   ji . . ) Il Learning
+   can you predict where it will go next?
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 5 ---
+   Given an image of a ball, io
+   F . . ,) I Learning
+   can you predict where it will go next?
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 6 ---
+   Sequences in the Wild
+   Deep
+   I Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 7 ---
+   Sequences in the Wild
+   Deep
+   I Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 8 ---
+   Sequences in the Wild
+   Deep
+   I 1 Learning
+   IntroToDeepLearning.com
+   Text
+   E5191 iroducton to Deep Learing
+   har oc
+   i! Learning
+
+--- SLIDE 9 ---
+   Sequences in the Wild
+   Deep
+   ] Learning
+   character: 6.5 | 9 |
+   IntroToDeepLearning.com
+   Text
+   65191 Introduction to Deep Leaming
+   deen [TDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 10 ---
+   UTET Cosning
+   A Sequence Modeling Problem:
+   Predict the Next Word
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 11 ---
+   A Sequence Modeling Problem: Predict the Next Word
+   Deep
+   l Learning
+   “This morning | took my cat for a walk.”
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 12 ---
+   A Sequence Modeling Problem: Predict the Next Word Deep
+   ] Learning
+   “This morning | took my cat for a walk.”
+   given these words
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 13 ---
+   A Sequence Modeling Problem: Predict the Next Word Deep
+   ] Learning
+   “This morning | took my cat for a walk.”
+   given these words
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 14 ---
+   Idea #1: Use a Fixed Window
+   “This morning | took my cat for a walk.”
+   given these
+   two words
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 15 ---
+   Idea #1: Use a Fixed Window —_
+   jt] Deep
+   . ; I! Learning
+   “This morning | took my cat for a walk.”
+   given these
+   two words
+   One-hot feature encoding: tells us what each word is
+   [1000001000]
+   for a
+   IntroToDeepLearning.com
+   prediction
+   jacion to Deep Leaming
+   om _W GMITDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 16 ---
+   Problem #1: Can’t Model Long-Term Dependencies
+   Deep
+   1 Learning
+   “France is where | grew up, but | now live in Boston. | speak fluent __?
+   ay Jaime sini ©
+   We need information from the distant past to accurately
+   predict the correct word.
+   IntroToDeepLearning.com
+   65191 Introduction to Deep Leaming
+   har oc
+   i! Learning
+
+--- SLIDE 17 ---
+   Idea #2: Use Entire Sequence as Set of Counts Deep
+   I! Learning
+   “This morning | took my cat for a”
+   “bag of words”
+   [0100100...00110001]
+   prediction IntroToDeepLearning.com
+   65191 Introduction to Deep Learing
+   : com Learn
+   har oc
+   i! Learning
+
+--- SLIDE 18 ---
+   Problem #2: Counts Don’t Preserve Order
+   Deep
+   ] Learning
+   — | The food was good, not bad at all.
+   The food was bad, not good at all. aN
+   IntroToDeepLearning.com
+   65191 Introduction to Deep Learing
+   ‘odeepleamingcom i @MITDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 19 ---
+   Idea #3: Use a Really Big Fixed Window
+   Deep
+   1 Learning
+   “This morning | took my cat for a walk.”
+   given these
+   words
+   [10000000010010001000 on ||
+   morning took this
+   prediction IntroToDeepLearning.com
+   6SI9 Introduction to Deep Learing
+   2 com _ GMITD
+   har oc
+   i! Learning
+
+--- SLIDE 20 ---
+   [10000
+   this
+   Each of these inputs has a separate parameter:
+   Things we learn about the sequence won't transfer if
+   they appear elsewhere in the sequence.
+   Problem #3: No Parameter Sharing
+   0010001000
+   0010001000 10000
+   Deep
+   1 Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 21 ---
+   To model sequences, we need to:
+   Handle variable-length sequences
+   Track long-term dependencies
+   Maintain information about order
+   Share parameters across the sequence
+   Sequence Modeling: Design Criteria
+   | I | I I cowrhing
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 22 ---
+   Sequence Modeling: Design Criteria
+   To model sequences, we need to:
+   Handle variable-length sequences [aaa
+   Track long-term dependencies RNN
+   Maintain information about order
+   Share parameters across the sequence
+   Today: Recurrent Neural Networks (RNNs) as
+   an approach to sequence modeling problems
+   jon to Deep Leaming
+   n__W @MiTDeepLeamin
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 23 ---
+   UNDE Cosning
+   Recurrent Neural Networks (RNNs)
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 24 ---
+   Standard Feed-Forward Neural Network
+   Deep
+   I Learning
+   One to One
+   ‘Vanill" neural network IntroToDeepLearning.com
+   E5191 iroducton to Deep Leaming
+   har oc
+   i! Learning
+
+--- SLIDE 25 ---
+   Recurrent Neural Networks for Sequence Modeling
+   One to One
+   Vanilla” neural network
+   Many to One
+   Sentiment Classification
+   65191 Introduction to Deep Learing
+   Deep
+   l Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 26 ---
+   Recurrent Neural Networks for Sequence Modeling
+   One to One
+   Vanilla” neural network
+   rt f rt f
+   Many to One Many to Many
+   Sentiment Classification Music Generation
+   65191 Introduction to
+   Deep
+   1 Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 27 ---
+   Recurrent Neural Networks for Sequence Modeling
+   ... and many other
+   stat architectures and
+   rT ? f ir tf
+   Deep
+   1 Learning
+   1 applications
+   One to One
+   Vanilla” neural network
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 28 ---
+   Standard “Vanilla” Neural Network
+   Deep
+   ] Learning
+   output vector Vt
+   input vector X¢
+   IntroToDeepLearning.com
+   @SID1 miredacton to Deep Li
+   har oc
+   i! Learning
+
+--- SLIDE 29 ---
+   Recurrent Neural Network (RNN)
+   Deep
+   l Learning
+   output vector Vt
+   input vector X¢
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 30 ---
+   Recurrent Neural Network (RNN) p77 Deep
+   | | I l Learning
+   output vector bY Apply a recurrence relation at every
+   g time step to process a sequence:
+   input vector = X¢
+   IntroToDeepLearning.com
+   65191 Introduction to Deep Learing
+   har oc
+   i! Learning
+
+--- SLIDE 31 ---
+   Recurrent Neural Network (RNN)
+   Deep
+   l Learning
+   output vector Vt Apply a recurrence relation at every
+   time step to process a sequence:
+   [ RNN i
+   he = fw (hte-1) Xt)
+   Fecurrent cell
+   input vector = X¢
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 32 ---
+   Recurrent Neural Network (RNN)
+   Deep
+   l Learning
+   output vector Vt Apply a recurrence relation at every
+   time step to process a sequence:
+   f RNN i
+   a fw) (he-1, Xt)
+   he parameterized
+   cell state function
+   by W
+   fecurrent cell
+   input vector = X¢
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 33 ---
+   Recurrent Neural Network (RNN)
+   Deep
+   l Learning
+   output vector Vt Apply a recurrence relation at every
+   time step to process a sequence:
+   Ae] = [fw\ (hea) Xt)
+   cell state function
+   parameterized
+   input vector X¢
+   IntroToDeepLearning.com
+   65191 Introduction to Deep Learing
+   . om _ GMiTDeeple:
+   har oc
+   i! Learning
+
+--- SLIDE 34 ---
+   Recurrent Neural Network (RNN) Lz" Deep
+   | l I I Learning
+   output vector vt Apply a recurrence relation at every
+   time step to process a sequence:
+   cell state function input vector at
+   parameterized time step t
+   input vector X¢
+   IntroToDeepLearning.com
+   6SI91 Introduction to Deep Learing
+   . ngcom WF @MITDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 35 ---
+   Recurrent Neural Network (RNN)
+   Apply a recurrence relation at every
+   time step to process a sequence:
+   output vector Vt
+   cell state function input vector at
+   recurent cell ht parameterized time step t
+   Note: the same function and set of
+   input vector = X_ parameters are used at every time step
+   troduction to Deep Leaming
+   iy Deep
+   | I I Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 36 ---
+   | lil Learning
+   my_xnn = RNN() output vector
+   hidden state = [0, 0, 0, 0]
+   sentence = ["I", "love", "recurrent", "neural"]
+   for word is sentence: RNN
+   prediction, hidden_state - my_rnn(word, hidden_state) recurrent cell
+   next_word prediction = prediction
+   input vector
+   IntroToDeepLearning.com
+   = €SI9T introduction to Deep Learing on
+   hii = TBlisrosocecplesringcom YF @MITDeepLeaming iad
+   har oc
+   i! Learning
+
+--- SLIDE 37 ---
+   Recurrent Neural Networks (RNNs)
+   Any network that contains a cycle within its network connections.
+   The value of some unit is directly, or indirectly, dependent on its own earlier outputs as an input.
+
+--- SLIDE 38 ---
+   Simple Recurrent Nets
+   The hidden layer has a recurrence as part of its input
+   The activation value ht depends on xt but also ht-1!
+
+--- SLIDE 39 ---
+   Forward inference in simple RNNs
+   Very similar to the feedforward networks we've seen!
+
+--- SLIDE 40 ---
+   Simple recurrent neural network illustrated as a feedforward network
+
+--- SLIDE 41 ---
+   W, the weights from the input layer to the hidden layer,
+   U, the weights from the previous hidden layer to the current hidden layer,
+   V, the weights from the hidden layer to the output layer.
+   Simple recurrent neural network illustrated as a feedforward network
+
+--- SLIDE 42 ---
+   Inference has to be incremental
+   Computing h at time t requires that we first computed h at the previous time step!
+
+--- SLIDE 43 ---
+   Training in simple RNNs
+   Just like feedforward training:
+   training set,
+   a loss function,
+   backpropagation
+   Weights that need to be updated:
+   W, the weights from the input layer to the hidden layer,
+   U, the weights from the previous hidden layer to the current hidden layer,
+   V, the weights from the hidden layer to the output layer.
+
+--- SLIDE 44 ---
+   Training in simple RNNs: unrolling in time
+   Unlike feedforward networks:
+   1. To compute loss function for the output at time t we need the hidden layer from time t − 1.
+   2. hidden layer at time t influences the output at time t and hidden layer at time t+1 (and hence the output and loss at t+1).
+
+--- SLIDE 45 ---
+   RNNs: Computational Graph Across Time
+   Deep
+   ] Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 46 ---
+   : Computational Graph Across Time Dee
+   l Learning
+   am. = __s Represent as computational graph unrolled across time
+   IntroToDeepLearning.com
+   6SI91 Introduction to Deep Li
+   har oc
+   i! Learning
+
+--- SLIDE 47 ---
+   : Computational Graph Across Time Dee
+   I! Learning
+   Vt Yo
+   IntroToDeepLearning.com
+   Xt Xo
+   6SI91 Introduction to Deep Learing
+   ‘odeepleamingcom _ @MITDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 48 ---
+   har oc
+   i! Learning
+
+--- SLIDE 49 ---
+   RNNs: Computational Graph Across Time
+   +=" Deep
+   i! Learning
+   mel HOH
+   65191 Introduction to Deep Learing
+   ‘odeepleamingcom _¥ @MITDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 50 ---
+   RNNs: Computational Graph Across Time
+   Deep
+   I I Learning
+   IntroToDeepLearning.com
+   S191 Introduction to Deep Learing
+   rotodeeplearringcom Wf GMITDeepLeamir
+   har oc
+   i! Learning
+
+--- SLIDE 51 ---
+   RNNs: Computational Graph Across Time
+   Deep
+   I I Learning
+   Mt Yo V1 y2 Vt
+   RNN = |
+   Whr Wh Wir
+   f Warf Warf Werf Wen
+   IntroToDeepLearning.com
+   Xt Xo x x2 Xt
+   E5191 iiroducton to Deep Leaming
+   har oc
+   i! Learning
+
+--- SLIDE 52 ---
+   RNNs: Computational Graph Across Time
+   Deep
+   I I Learning
+   It Yo Ir y2 It
+   W»| wy W»| Way
+   RNN = |
+   Win Wan Wan
+   f Warf Warf Werf Wen
+   IntroToDeepLearning.com
+   Xt Xo % X2 Xt
+   6SI91 Introduction to Deep Learing
+   har oc
+   i! Learning
+
+--- SLIDE 53 ---
+   RNNs: Computational Graph Across Time
+   Deep
+   1 Learning
+   Re-use the same weight matrices at every time step
+   Ve So ByT Jo eae VE
+   W»| wn We Why
+   RNN = |
+   Wan War Wan
+   t Warf Warf Warf Wan
+   IntroToDeepLearning.com
+   fe: Xo oe SB Se
+   @SID1 bireducton t Deep Leaming
+   har oc
+   i! Learning
+
+--- SLIDE 54 ---
+   RNNs: Computational Graph Across Time
+   Deep
+   1 Learning
+   Re-use the same weight matrices at every time step
+   Ve So ByT Jo eae VE
+   W»| wn We Why
+   RNN = |
+   Wan War Wan
+   t Warf Warf Warf Wan
+   IntroToDeepLearning.com
+   fe: Xo oe SB Se
+   @SID1 bireducton t Deep Leaming
+   har oc
+   i! Learning
+
+--- SLIDE 55 ---
+   RNN State Update and Output
+   Deep
+   l Learning
+   output vector Vt
+   Fecurrent cell
+   Input Vector
+   input vector X¢ Xt
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 56 ---
+   RNN State Update and Output
+   Deep
+   I I Learning
+   output vector Vt
+   i 1 Update Hidden State
+   recurrent cell hy ht = tanh(Whphe-1 + WrnXe)
+   Input Vector
+   input vector X¢ Xt
+   IntroToDeepLearning.com
+   65191 Introduction to Deep Learing
+   har oc
+   i! Learning
+
+--- SLIDE 57 ---
+   RNN State Update and Output
+   output vector Vt
+   i 1 Update Hidden State
+   recurrent cell hy ht = tanh(Whphe-1 + WrnXe)
+   jt = Whyht
+   Input Vector
+   input vector X¢ Xt
+   S191 Introduction to Deep Learing
+   rode com WF
+   Deep
+   I I Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 58 ---
+   RNNs: Computational Graph Across Time
+   —> Forward pass
+   Deep
+   I j Learning
+   Lo Ly Ly Lg
+   t t t
+   Ie Io ByT Jn
+   W»| wy W»|
+   RNN = |
+   Whr Wr
+   I War] wal Wal
+   IntroToDeepLearning.com
+   Xt ee Pon ay
+   65191 Introduction to Deep Learing
+   jodeepleamingcom i @MITDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 59 ---
+   RNNs: Computational Graph Across Time
+   Deep
+   I ! Learning
+   Lo Ly L, L3
+   t t t
+   Ir Yo jr y2
+   W»| wy W»|
+   RNN = |
+   Wan Wan
+   vol Wat Wad
+   IntroToDeepLearning.com
+   Xt Xo xy x2
+   6SI91 Introduction to Deep Learing
+   ‘odeepleamingcom _¥ @MITDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 60 ---
+   RNNs from Scratch
+   class MyRNNCell(t£.keras. layers Layer):
+   T io
+   Learning
+   def init__(self, rnn_units, input_dim, output_dim):
+   super (MyRNNCell, self)._init_()
+   output vector
+   self.W_xh = self.add_weight({rnn_units, input_dim])
+   self W_hh = self add weight({rnn_units, rnn_units})
+   self Why ~ self.add_weight({output_dim, rnn_units])
+   self.h = tf.2eros({rnn_units, 1]) RNN
+   recurrent cell
+   def call(self, x):
+   self.h = tf.math.tanh( self W_hh * self.h + self.Wxh © x )
+   output ~ self.W_hy © self-h
+   input vector
+   return output, self.h
+   == 65191 Introduction to Deep Learring —
+   a BBiintrotodeepleamingcom = @MITDeepLeaming sil
+   har oc
+   i! Learning
+
+--- SLIDE 61 ---
+   UTET Cosrning
+   Backpropagation Through Time (BPTT)
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 62 ---
+   Recall: Backpropagation in Feed Forward Models
+   Deep
+   i! Learning
+   IntroToDeepLearning.com
+   GSI91 Introduction to Deep Leaming
+   @ in Y @MiTD.
+   har oc
+   i! Learning
+   har oc
+   i! Learning
+
+--- SLIDE 63 ---
+   Recall: Backpropagation in Feed Forward Models
+   Deep
+   i! Learning
+   IntroToDeepLearning.com
+   T5191 rodacion to Deep Learn
+   @i TW Gti TDeopLearing
+   har oc
+   i! Learning
+
+--- SLIDE 64 ---
+   Recall: Backpropagation in Feed Forward Models
+   Deep
+   i! Learning
+   IntroToDeepLearning.com
+   GSI91 Introduction to Deep Leaming
+   har oc
+   i! Learning
+
+--- SLIDE 65 ---
+   Recall: Backpropagation in Feed Forward Models
+   GQO00
+   TO) OO
+   Deep
+   l Learning
+   Backpropagation algorithm:
+   IntroToDeepLearning.com
+   GSI91 Introduction to Deep Leaming
+   Si ¥ oni ning
+   har oc
+   i! Learning
+
+--- SLIDE 66 ---
+   Recall: Backpropagation in Feed Forward Models
+   » QQ
+   Ts gs
+   | |. Take the derivative (gradient) of the
+   @) OC loss with respect to each parameter
+   © © 2. Shift parameters in order to
+   La AK Ap >I
+   minimize loss
+   Deep
+   i! Learning
+   Backpropagation algorithm:
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 67 ---
+   RNNs: Backpropagation Through Time
+   Deep
+   ] Learning
+   Lo Ly L2 3
+   t t t
+   I Yo jr 2 Ie
+   Why | | | Why
+   RNN = |
+   Win Win Win
+   f Warf Wraf Weal Wan
+   Xt Xo xy X2 Xt
+   5191 Introduction to Deep Learring
+   har oc
+   i! Learning
+
+--- SLIDE 68 ---
+   RNNs: Backpropagation Through Time
+   Deep
+   I Learning
+   —> Forward pass
+   Backward pass — > L b
+   Lo Ly L2 L3
+   t t t t
+   Ie Yo jr 2 Vt
+   Why | | Wl Why
+   RNN = |
+   Win Win Win
+   f Warf Wraf Weal Wan
+   IntroToDeepLearning.com
+   xt Xp Pon W cH
+   6SI91 Introduction to Deep Leaming
+   y¥ ani ni
+   har oc
+   i! Learning
+
+--- SLIDE 69 ---
+   har oc
+   i! Learning
+
+--- SLIDE 70 ---
+   RNNs: Backpropagation Through Time
+   Deep
+   l Learning
+   —> Forward pass
+   Backward pass — > L L
+   Lo Ly La L3
+   t t t t
+   Ie Yo jr Vp Vt
+   Why it Why il Why it Why
+   RNN = |
+   Wan Win Win
+   f Warf Wraf Went Wen
+   IntroToDeepLearning.com
+   Xt Xo xy x2 Xt
+   har oc
+   i! Learning
+
+--- SLIDE 71 ---
+   Standard RNN Gradient Flow
+   Wanf Wen f Wrn f Wen
+   Xp noo Xt
+   Xo x
+   Deep
+   I Learning
+   IntroToDeepLearning.com
+   S191 Introduction to Deep Learring
+   har oc
+   i! Learning
+
+--- SLIDE 72 ---
+   Standard RNN Gradient Flow = Deep
+   Learning
+   Wanf Wer f Wer f Wen f
+   X2 . Xt
+   Xo x1
+   Computing the gradient wrt Ag involves many factors of W;,, + repeated gradient computation!
+   IntroToDeepLearning.com
+   S191 Introduction to Deep Leamring
+   har oc
+   i! Learning
+
+--- SLIDE 73 ---
+   Standard RNN Gradient Flow: Exploding Gradients
+   =" Deep
+   Learning
+   Went
+   Xo xy X2 ane Xt
+   Computing the gradient wrt Ag involves many factors of W;,, + repeated gradient computation!
+   Many values > |:
+   exploding gradients
+   IntroToDeepLearning.com
+   S191 Introduction to Deep Learn
+   har oc
+   i! Learning
+
+--- SLIDE 74 ---
+   Standard RNN Gradient Flow:Vanishing Gradients = Deep
+   s >) Learning
+   | fo Wan Wan Win
+   Wyn Warf Want Wen
+   X2 . Xt
+   Xo x
+   Computing the gradient wrt Ag involves many factors of W,, + repeated gradient computation!
+   Many values < |:
+   vanishing gradients
+   IntroToDeepLearning.com
+   rate 5191 Introduction to Deep Leamring
+   iz gcom WW @MITDeepLeamin
+   har oc
+   i! Learning
+
+--- SLIDE 75 ---
+   Standard RNN Gradient Flow:Vanishing Gradients
+   Deep
+   i! Learning
+   | D.
+   0 Jw Wan
+   Warf Warf Went
+   Xo x x2
+   Computing the gradient wrt Ag involves many factors of W,, + repeated gradient computation!
+   Many values < |:
+   vanishing gradients
+   |. Activation function
+   2. Weight initialization
+   3. Network architecture
+   IntroToDeepLearning.com
+   GSI91 Introduction to Deep Leaming
+   ningcom @mirt
+   har oc
+   i! Learning
+
+--- SLIDE 76 ---
+   The Problem of Long-Term Dependencies Deep
+   l Learning
+   Why are vanishing gradients a problem?
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 77 ---
+   The Problem of Long-Term Dependencies Deep
+   i! Learning
+   Why are vanishing gradients a problem?
+   Multiply many small numbers together
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 78 ---
+   The Problem of Long-Term Dependencies = Deep
+   Learning
+   Why are vanishing gradients a problem?
+   Multiply many small numbers together
+   Errors due to further back time steps
+   have smaller and smaller gradients
+   IntroToDeepLearning.com
+   GSI91 Introduction to Deep Leaning
+   ingcom WF GMI
+   har oc
+   i! Learning
+
+--- SLIDE 79 ---
+   The Problem of Long-Term Dependencies = Deep
+   Learning
+   Why are vanishing gradients a problem?
+   Multiply many small numbers together
+   Errors due to further back time steps
+   have smaller and smaller gradients
+   Bias parameters to capture short-term
+   dependencies
+   IntroToDeepLearning.com
+   pleamingcom — GM
+   har oc
+   i! Learning
+
+--- SLIDE 80 ---
+   The Problem of Long-Term Dependencies = Deep
+   "The clouds are in the __” Learning
+   Why are vanishing gradients a problem?
+   Multiply many small numbers together
+   Errors due to further back time steps
+   have smaller and smaller gradients
+   Bias parameters to capture short-term
+   dependencies
+   IntroToDeepLearning.com
+   BS seco S191 Introduction to Deep Learring
+   TE sretnciosy gcom__ GMI
+   har oc
+   i! Learning
+
+--- SLIDE 81 ---
+   The Problem of Long-Term Dependencies = Deep
+   "The clouds are in the _" Learning
+   Why are vanishing gradients a problem?
+   Io I In By
+   Multiply many small numbers together t t t ? t
+   a+ ; - a ;
+   @sn 4
+   Errors due to further back time steps
+   have smaller and smaller gradients
+   Bias parameters to capture short-term
+   dependencies
+   IntroToDeepLearning.com
+   GSI91 Introduction to Deep Leaming
+   y¥ aM
+   har oc
+   i! Learning
+
+--- SLIDE 82 ---
+   The Problem of Long-Term Dependencies = Deep
+   “The clouds are in the Learning
+   Why are vanishing gradients a problem?
+   Io Bz In 9 By
+   Multiply many small numbers together t t t t
+   60 T 1
+   Errors due to further back time steps = ~ ss
+   have smaller and smaller gradients “I grew up in France, ... and | speak fluent___”
+   Bias parameters to capture short-term
+   dependencies
+   IntroToDeepLearning.com
+   6SI91 Introduction to Deep Leaming
+   n__ @Mr
+   har oc
+   i! Learning
+
+--- SLIDE 83 ---
+   The Problem of Long-Term Dependencies = Deep
+   "The clouds are in the _" l Learning
+   Why are vanishing gradients a problem?
+   t t t 9 t
+   Multiply many small numbers together
+   | H ae H a
+   OO 8 &
+   Errors due to further back time steps
+   have smaller and smaller gradients “| grew up in France, ... and | speak fluent__
+   Bias parameters to capture short-term
+   dependencies SO ee
+   GSI91 Introduction to Deep Leaming
+   n__¥ @Mi
+   har oc
+   i! Learning
+
+--- SLIDE 84 ---
+   Trick #1:Activation Functions
+   UNDT vesrning
+   10 SS ReLU derivative
+   07 Using ReLU prevents
+   oe f ‘from shrinking the
+   gradients when x > 0
+   tanh derivative
+   PY sigmoid derivative
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 85 ---
+   Trick #2: Parameter Initialization ge Deep
+   | lil Learning
+   100 - 0)
+   Initiali ights to identity matri ot ce oD
+   nitialize weights to identity matrix _joo1- 0
+   Initialize biases to zero 3
+   0 0 0 1
+   GSI91 Introduction to Deep Leaming
+   om WF @MITDeepLearnin
+   har oc
+   i! Learning
+
+--- SLIDE 86 ---
+   Solution #3: Gated Cells
+   Idea: use a more complex recurrent unit with gates to
+   control what information is passed through
+   UNDE cestrin
+   gated cell
+   LSTM, GRU, etc.
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 87 ---
+   Solution #3: Gated Cells
+   Idea: use a more complex recurrent unit with gates to
+   control what information is passed through
+   nt css,
+   | i! Learning
+   gated cell
+   LSTM, GRU, etc.
+   Long Short Term Memory (LSTMs) networks rely on a gated cell to r
+   track information throughout many time steps. IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 88 ---
+   ==" Deep
+   [| l ] Learning
+   Long Short Term Memory (LSTM) Networks
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 89 ---
+   Standard RNN a
+   | Deep
+   In a standard RNN, repeating modules contain a simple computation node i! Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 90 ---
+   Standard RNN =p
+   In a standard RNN, repeating modules contain a simple computation node Learning
+   IntroToDeepLearning.com
+   6SI91 Introduction to Deep Leaming
+   com GMI
+   har oc
+   i! Learning
+
+--- SLIDE 91 ---
+   Long Short Term Memory (LSTMs)
+   LSTM modules contain computational blocks that control information flow
+   8) cc)
+   (alte cern (2)
+   LSTM cells are able to track information throughout many timesteps
+   of t£-keras. layers. LSTM(num_units)
+   jon to Dees
+   it cc,
+   | i! Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 92 ---
+   Long Short Term Memory (LSTMs) lip Dee
+   i Learning
+   Information is added or removed through structures called gates
+   Gates optionally let information through, for example via a
+   . A Wie IntroToDeepLearning.com
+   sigmoid neural net layer and pointwise multiplication
+   har oc
+   i! Learning
+
+--- SLIDE 93 ---
+   Long Short Term Memory (LSTMs)
+   How do LSTMs work?
+   1) Forget 2) Store 3) Update 4) Output
+   Deep
+   l Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 94 ---
+   Long Short Term Memory (LSTMs)
+   | | | 5 _ Deep
+   1) Forget 2) Store 3) Update 4) Output i! Learning
+   LSTMs forget irrelevant parts of the previous state
+   har oc
+   i! Learning
+
+--- SLIDE 95 ---
+   Long Short Term Memory (LSTMs)
+   | | | 5. Deep
+   |) Forget 2) Store 3) Update 4) Output i! Learning
+   LSTMs store relevant new information into the cell state
+   har oc
+   i! Learning
+
+--- SLIDE 96 ---
+   Long Short Term Memory (LSTMs)
+   |) Forget 2) Store 3) Update 4) Output
+   LSTMs selectively update cell state values
+   Deep
+   1 Learning
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 97 ---
+   Long Short Term Memory (LSTMs)
+   |) Forget 2) Store 3) Update 4) Output
+   The output gate controls what information is sent to the next time step
+   Deep
+   i! Learning
+   har oc
+   i! Learning
+
+--- SLIDE 98 ---
+   Long Short Term Memory (LSTMs)
+   1) Forget 2) Store 3) Update 4) Output
+   Deep
+   ] Learning
+   Ct-1
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 99 ---
+   LSTM Gradient Flow
+   | | I I I coatins
+   Uninterrupted gradient flow!
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 100 ---
+   LSTMs: Key Concepts
+   Deep
+   ] Learning
+   5191 Introduction to Deep Learring
+   com WP @MiTDeepLeami
+   har oc
+   i! Learning
+
+--- SLIDE 101 ---
+   LSTMs: Key Concepts
+   Deep
+   i! Learning
+   |. Maintain a separate cell state from what is outputted
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 102 ---
+   LSTMs: Key Concepts
+   Deep
+   ] Learning
+   |. Maintain a separate cell state from what is outputted
+   2. Use gates to control the flow of information
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 103 ---
+   LSTMs: Key Concepts
+   = Deep
+   Learning
+   |. Maintain a separate cell state from what is outputted
+   2. Use gates to control the flow of information
+   + Forget gate gets rid of irrelevant information
+   IntroToDeepLearning.com
+   GSI91 Introduction to Deep Leaming
+   ningcom —_ GMI
+   har oc
+   i! Learning
+
+--- SLIDE 104 ---
+   LSTMs: Key Concepts
+   = Deep
+   Learning
+   |. Maintain a separate cell state from what is outputted
+   2. Use gates to control the flow of information
+   + Forget gate gets rid of irrelevant information
+   * Store relevant information from current input
+   IntroToDeepLearning.com
+   GSI91 Introduction to Deep Leaming
+   ningcom —_ GMI
+   har oc
+   i! Learning
+
+--- SLIDE 105 ---
+   LSTMs: Key Concepts
+   Deep
+   i! Learning
+   |. Maintain a separate cell state from what is outputted
+   2. Use gates to control the flow of information
+   * Forget gate gets rid of irrelevant information
+   * Store relevant information from current input
+   * Selectively update cell state
+   IntroToDeepLearning.com
+   crate S191 Introduction to Deep Leamring
+   (t= ningcom WF @MITDeepLearning
+   har oc
+   i! Learning
+
+--- SLIDE 106 ---
+   LSTMs: Key Concepts
+   Deep
+   Learning
+   |. Maintain a separate cell state from what is outputted
+   2. Use gates to control the flow of information
+   * Forget gate gets rid of irrelevant information
+   * Store relevant information from current input
+   * Selectively update cell state
+   * Output gate returns a filtered version of the cell state
+   IntroToDeepLearning.com
+   har oc
+   i! Learning
+
+--- SLIDE 107 ---
+   THANK YOU!
+
