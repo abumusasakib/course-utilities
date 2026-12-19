@@ -505,6 +505,18 @@ def main():
     bm_parser.add_argument("--title", "-t", default=None, help="Course title for top-level header")
     bm_parser.add_argument("--pdf", action="store_true", help="Automatically compile output markdown to PDF via course_tool")
 
+    # Reusable Lab & Notebook Inspection Utilities
+    ph_parser = subparsers.add_parser("parse-html", help="Extract clean text from an HTML file")
+    ph_parser.add_argument("html_path", help="Path to HTML file")
+    ph_parser.add_argument("--output", "-o", default=None, help="Optional output text file path")
+
+    inb_parser = subparsers.add_parser("inspect-notebook", help="List cells and summaries of a Jupyter notebook")
+    inb_parser.add_argument("nb_path", help="Path to .ipynb file")
+
+    dnb_parser = subparsers.add_parser("dump-notebook", help="Extract all code cells from a Jupyter notebook into a .py file")
+    dnb_parser.add_argument("nb_path", help="Path to .ipynb file")
+    dnb_parser.add_argument("--output", "-o", default=None, help="Optional output .py file path")
+
     args = parser.parse_args()
     
     if args.command == "read-pptx":
@@ -561,6 +573,23 @@ def main():
     elif args.command == "md-to-pdf":
         convert_md_to_pdf(args.input, args.output, header_tex=args.header)
         print("Markdown to PDF conversion completed successfully!")
+    elif args.command == "parse-html":
+        import lab_helpers
+        text = lab_helpers.parse_html(args.html_path, output_path=args.output)
+        if not args.output:
+            print(text)
+        else:
+            print(f"Saved extracted text to {args.output}")
+    elif args.command == "inspect-notebook":
+        import lab_helpers
+        print(lab_helpers.inspect_notebook(args.nb_path))
+    elif args.command == "dump-notebook":
+        import lab_helpers
+        code = lab_helpers.dump_notebook_code(args.nb_path, output_path=args.output)
+        if not args.output:
+            print(code)
+        else:
+            print(f"Saved notebook code dump to {args.output}")
     else:
         parser.print_help()
 
