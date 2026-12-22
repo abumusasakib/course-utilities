@@ -85,9 +85,14 @@ python sync_pipeline.py local-to-memos \
 ```
 
 ### Tags in Memos (existing memos keep theirs)
-When a memo already exists (matched by its exact `# Title` heading), `local-to-memos` updates its text but **keeps the tag line it already has**, the hashtag-only line under the heading. Tags you pass with `--tags` are added to that line if it lacks them. A memo that does not exist yet gets the generated (or `--tags`) tag line. The Inkstone sync is unchanged and still writes its own tags.
+When a memo already exists (matched by its exact `# Title` heading), `local-to-memos` updates its text but **keeps the tag line it already has**, the hashtag-only line under the heading. Tags you pass with `--tags` are added to that line if it lacks them. A memo that does not exist yet gets the generated (or `--tags`) tag line.
 
 `memos_remote_runner.py --replace-tags` restores the old behaviour (generated tags replace the existing line). Tests, using a throwaway database only: `python -m unittest notes_sync.test_memos_remote_runner -v`.
+
+### Tags in Inkstone (existing notes keep theirs)
+Inkstone keeps tags in YAML front matter at the top of a note (`tags: [CSE907, lecture_notes]`). When a note already exists (matched by title), `local-to-inkstone` and `note-to-inkstone` update its text but **keep the tags it already has**, and any other front matter lines. Tags you pass with `--tags` are added when missing (compared without regard to case). Generated tags are used only for a new note, or for an existing note that has no tags yet. The note's tags are read from Inkstone just before the update, so tags you edited in Inkstone since the last sync are not lost. There is no flag to turn this off.
+
+Tests, using a fake client with no network: `python -m unittest notes_sync.test_inkstone_tags -v`.
 
 ---
 

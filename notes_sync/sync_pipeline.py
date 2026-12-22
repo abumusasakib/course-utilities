@@ -122,6 +122,101 @@ def resolve_and_upload_markdown_images_memos(content: str, base_dir: str, memos_
 
 
 
+# ---------------------------------------------------------------------------
+# Inkstone tags live in YAML front matter at the top of a note:
+#     ---
+#     tags: [CSE907, lecture_notes]
+#     ---
+# When a note already exists its tags are kept (like the Memos sync does); tags given on
+# the command line are added, and generated tags are only used for notes without tags.
+# ---------------------------------------------------------------------------
+
+FRONT_MATTER_RE = re.compile(r'\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n)*', re.S)
+
+
+def _clean_tag(tag: str) -> str:
+    return tag.strip().strip("\"'").lstrip("#").strip()
+
+
+def parse_cli_tags(tags: Optional[str]) -> List[str]:
+    """Tags passed on the command line ("CSE905,lecture-notes") as a clean list."""
+    return [_clean_tag(t) for t in (tags or "").split(",") if _clean_tag(t)]
+
+
+def split_front_matter(content: str):
+    """Split leading YAML front matter off a note.
+
+    Returns (tags, other_lines, body): the tags under `tags:` (inline list, comma list or
+    block list), every other front matter line unchanged, and the text after the front
+    matter. A note without front matter returns ([], [], content).
+    """
+    content = content or ""
+    m = FRONT_MATTER_RE.match(content)
+    if not m:
+        return [], [], content
+    tags: List[str] = []
+    other: List[str] = []
+    lines = m.group(1).splitlines()
+    i = 0
+    while i < len(lines):
+        key = re.match(r'^tags\s*:\s*(.*)$', lines[i])
+        if key:
+            value = key.group(1).strip()
+            if value.startswith("["):
+                inner = value[1:value.rfind("]")] if "]" in value else value[1:]
+                tags += [_clean_tag(t) for t in inner.split(",")]
+            elif value:
+                tags += [_clean_tag(t) for t in value.split(",")]
+            else:
+                while i + 1 < len(lines) and re.match(r'^\s*-\s+', lines[i + 1]):
+                    i += 1
+                    tags.append(_clean_tag(re.sub(r'^\s*-\s+', '', lines[i])))
+        else:
+            other.append(lines[i])
+        i += 1
+    return [t for t in tags if t], other, content[m.end():]
+
+
+def build_front_matter(tags, other_lines=()) -> str:
+    if not tags and not other_lines:
+        return ""
+    lines = [f"tags: [{', '.join(tags)}]"] if tags else []
+    lines += list(other_lines)
+    return "---\n" + "\n".join(lines) + "\n---\n\n"
+
+
+def merge_inkstone_tags(existing_content: str, body: str, explicit_tags=(), fallback_tags=(), extra_other_lines=()) -> str:
+    """Front matter + body for updating an existing note, keeping the tags it already has.
+
+    explicit_tags (given by the user) are added when missing. If the note has no tags yet,
+    fallback_tags (explicit or generated) are used. Other front matter lines are kept.
+    """
+    ex_tags, ex_other, _ = split_front_matter(existing_content)
+    if ex_tags:
+        tags = list(ex_tags)
+        have = {t.casefold() for t in tags}
+        for t in explicit_tags:
+            if t and t.casefold() not in have:
+                tags.append(t)
+                have.add(t.casefold())
+    else:
+        tags = list(dict.fromkeys(fallback_tags))
+    other = list(ex_other) + [l for l in extra_other_lines if l not in ex_other]
+    return build_front_matter(tags, other) + body
+
+
+def keep_existing_tags(client, note_id: str, content: str, cli_tags: Optional[str]) -> str:
+    """Local note text, ready to replace an existing Inkstone note without losing its tags.
+
+    Tags the note already has are kept. Tags from the command line and tags written in the
+    local file's own front matter are added; they are also used if the note has no tags yet.
+    """
+    local_tags, local_other, body = split_front_matter(content)
+    explicit = list(dict.fromkeys(parse_cli_tags(cli_tags) + local_tags))
+    current_text = client.get_note(note_id).get("content") or ""
+    return merge_inkstone_tags(current_text, body, explicit, explicit, local_other)
+
+
 def sync_local_to_inkstone(dir_path: str, tags: Optional[str], folder_name: Optional[str], parent_folder_name: Optional[str], url: str, key: str):
     client = InkstoneClient(url, key)
     
@@ -181,13 +276,18 @@ def sync_local_to_inkstone(dir_path: str, tags: Optional[str], folder_name: Opti
         tag_str = ", ".join(tag_list)
         if content.startswith("---"):
             content = re.sub(r'^---[\s\S]*?---\n*', '', content)
-        content = f"---\ntags: [{tag_str}]\n---\n\n{content}"
+        body = content
+        content = f"---\ntags: [{tag_str}]\n---\n\n{body}"
 
         # Check if note already exists by title to update rather than duplicate
         existing_notes = [n for n in client.list_notes() if n.get("title") == clean_title and n.get("folder_id") != "01m663bcat5w6pcagmdj5hgzz4"]
         if existing_notes:
             # Pick note already in target folder if present, otherwise latest note
             target_note = next((n for n in existing_notes if folder_id and n.get("folder_id") == folder_id), existing_notes[0])
+            # Keep the tags the note already has: tags from the command line are added, and the
+            # generated tags above only fill in a note that has none.
+            current_text = client.get_note(target_note["id"]).get("content") or ""
+            content = merge_inkstone_tags(current_text, body, parse_cli_tags(tags), tag_list)
             res = client.update_note(note_id=target_note["id"], content=content, title=clean_title, folder_id=folder_id)
             print(f"Updated existing note '{basename}' ({target_note['id']})")
             # Archive extra duplicates if found
@@ -221,6 +321,7 @@ def sync_single_note_to_inkstone(file_path: str, tags: Optional[str] = None, tit
             content = f"---\ntags: [{tag_str}]\n---\n\n{content}"
 
     if note_id:
+        content = keep_existing_tags(client, note_id, content, tags)
         res = client.update_note(note_id=note_id, content=content, title=clean_title, folder_id=folder_id)
         print(f"Updated Inkstone note {note_id} ({clean_title})")
         return res
@@ -230,6 +331,7 @@ def sync_single_note_to_inkstone(file_path: str, tags: Optional[str] = None, tit
         if existing_notes:
             target_note = next((n for n in existing_notes if folder_id and n.get("folder_id") == folder_id), existing_notes[0])
             nid = target_note["id"]
+            content = keep_existing_tags(client, nid, content, tags)
             res = client.update_note(note_id=nid, content=content, title=clean_title, folder_id=folder_id)
             print(f"Updated existing Inkstone note {nid} ({clean_title})")
             for dup in existing_notes:
