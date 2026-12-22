@@ -46,7 +46,7 @@ def execute_sync(payload_file: str, db_path: str):
             ''', (content, payload, now, target_id))
             print(f"Updated memo ID {target_id} ({title})")
         else:
-            cur.execute("SELECT id FROM memo WHERE content LIKE ? AND row_status = 'NORMAL'", ('%# ' + title + '%',))
+            cur.execute("SELECT id FROM memo WHERE row_status = 'NORMAL' AND substr(content, 1, ?) = ? AND substr(content, ?, 1) = char(10)", (len('# ' + title), '# ' + title, len('# ' + title) + 1))
             row = cur.fetchone()
             if row:
                 cur.execute('''

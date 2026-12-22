@@ -178,7 +178,7 @@ class MemosSQLite:
 
         with self._get_conn() as conn:
             cur = conn.cursor()
-            cur.execute("SELECT id FROM memo WHERE content LIKE ? AND row_status = 'NORMAL'", (f"%# {title}%",))
+            cur.execute("SELECT id FROM memo WHERE row_status = 'NORMAL' AND substr(content, 1, ?) = ? AND substr(content, ?, 1) = char(10)", (len('# ' + title), '# ' + title, len('# ' + title) + 1))
             row = cur.fetchone()
             if row:
                 memo_id = row[0]
