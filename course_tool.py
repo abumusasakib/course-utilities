@@ -470,7 +470,7 @@ def main():
     notebook_parser.add_argument("config", help="Path to notebook JSON configuration file (or preset alias like 'default-pca', 'apriori-lab')")
     notebook_parser.add_argument("output", nargs="?", default=None, help="Path where the output IPYNB notebook should be written")
     notebook_parser.add_argument("--student", default="Abu Musa Sakib", help="Student name for template")
-    notebook_parser.add_argument("--course", default="CSE 903", help="Course code for template")
+    notebook_parser.add_argument("--course", default=None, help="Course code for template (default depends on the template, e.g. default-pca = CSE 903, apriori-lab = CSE 906)")
     notebook_parser.add_argument("--roll", default="10034", help="Roll number for template")
     notebook_parser.add_argument("--run", action="store_true", help="Immediately execute notebook headlessly after creation")
 

@@ -284,6 +284,14 @@ PRESET_ALIASES = {
     "lab-1": "apriori_lab",
 }
 
+# Course code stamped into a template's header when --course / course_code is not given.
+# Keyed by template folder name; any other spec falls back to DEFAULT_COURSE.
+TEMPLATE_DEFAULT_COURSE = {
+    "pca_classifier": "CSE 903",
+    "apriori_lab": "CSE 906",
+}
+DEFAULT_COURSE = "CSE 906"
+
 
 def resolve_spec_path(config_path_or_keyword: str) -> Tuple[pathlib.Path, pathlib.Path]:
     """
@@ -346,7 +354,15 @@ def build_notebook_from_spec(
             content = item["content"]
         elif "source" in item:
             src = item["source"]
-            content = "".join(src) if isinstance(src, list) else src
+            if isinstance(src, list):
+                # A list of lines may or may not carry trailing newlines (hand-written
+                # configs often omit them), so add the missing ones; the last line stays as is.
+                content = "".join(
+                    line if line.endswith("\n") or i == len(src) - 1 else line + "\n"
+                    for i, line in enumerate(src)
+                )
+            else:
+                content = src
         else:
             content = ""
 
@@ -384,15 +400,19 @@ def generate_notebook(
     config_path_or_keyword: str,
     output_path: Optional[Union[str, pathlib.Path]] = None,
     student_name: str = "Abu Musa Sakib",
-    course_code: str = "CSE 906",
+    course_code: Optional[str] = None,
     roll_no: str = "10034",
     execute: bool = False
 ) -> str:
     """
     Generates a Jupyter Notebook based on an individual-file template spec,
     a keyword preset, or a JSON configuration. Optionally executes it immediately.
+
+    course_code: when None, the template's own default is used (see TEMPLATE_DEFAULT_COURSE).
     """
     spec_path, base_dir = resolve_spec_path(config_path_or_keyword)
+    if course_code is None:
+        course_code = TEMPLATE_DEFAULT_COURSE.get(base_dir.name, DEFAULT_COURSE)
     with open(spec_path, "r", encoding="utf-8") as f:
         spec_data = json.load(f)
 
@@ -449,7 +469,13 @@ def main():
         help="Path where the output IPYNB notebook should be written"
     )
     create_parser.add_argument("--student", default="Abu Musa Sakib", help="Student name for metadata headers")
-    create_parser.add_argument("--course", default="CSE 906", help="Course code for metadata headers")
+    create_parser.add_argument(
+        "--course",
+        default=None,
+        help="Course code for metadata headers (default depends on the template: "
+             + ", ".join(f"{k} = {v}" for k, v in TEMPLATE_DEFAULT_COURSE.items())
+             + f"; otherwise {DEFAULT_COURSE})"
+    )
     create_parser.add_argument("--roll", default="10034", help="Roll number for metadata headers")
     create_parser.add_argument("--run", action="store_true", help="Immediately execute the created notebook")
 
