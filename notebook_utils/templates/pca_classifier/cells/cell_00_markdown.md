@@ -10,7 +10,7 @@ Pathology datasets often present significant feature redundancy (multicollineari
 
 The code follows a clean, modular Object-Oriented Programming (OOP) design, where key processing steps are encapsulated in the `src` package to guarantee reusability and transparency.
 
-### Syllabus & Classroom Slide References:
-- **Dimensionality Reduction & Eigendecomposition:** Grounded in SVD-aligned Principal Component Analysis slides (**Lec-8_PCA_textbook_aligned.pdf**), focusing on covariance matrix eigendecomposition and SVD relations.
-- **Data Standardization & Distributions:** Grounded in Continuous Probability Distributions slides (**Continuous_Probability_Distributions.pdf**), detailing normal distributions and Z-score standardizations.
-- **Regularization & Estimation Landscapes:** Grounded in Maximum Likelihood Estimation / Hypothesis Testing slides (**MLE_Normal_Exponential.pdf** / **Hypothesis_Testing.pdf**), explaining regularized classifier estimation landscapes.
+### Concepts used in the Notebook:
+- **Dimensionality Reduction & Eigendecomposition:** SVD-aligned Principal Component Analysis, focusing on covariance matrix eigendecomposition and SVD relations.
+- **Data Standardization & Distributions:** Continuous Probability Distributions, detailing normal distributions and Z-score standardizations.
+- **Regularization & Estimation Landscapes:** Maximum Likelihood Estimation / Hypothesis Testing, explaining regularized classifier estimation landscapes.

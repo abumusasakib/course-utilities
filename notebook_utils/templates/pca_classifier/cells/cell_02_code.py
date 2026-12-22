@@ -23,9 +23,9 @@ if IN_COLAB:
     import os
     print("Mounting Google Drive...")
     drive.mount('/content/drive')
-    
+
     # Default path to the project's 'notebooks' directory in Google Drive
-    drive_notebooks_path = '/content/drive/MyDrive/cse903/project/implementation/notebooks'
+    drive_notebooks_path = '/content/drive/MyDrive/CSE903 Project/implementation/notebooks'
     if os.path.exists(drive_notebooks_path):
         os.chdir(drive_notebooks_path)
         print(f"✓ Changed working directory to: {os.getcwd()}")

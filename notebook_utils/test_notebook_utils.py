@@ -7,6 +7,8 @@ Writes only into a temporary directory.
 
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -253,6 +255,115 @@ class StudentLineTests(unittest.TestCase):
         self.assertEqual(nu.add_student_line("# T\ntext", "A", "1"), ("# T\ntext", False))
         s = "**Student:** x | **Course:** CSE 1 | **Roll No:** 1"
         self.assertEqual(nu.add_student_line(s, "A", "1"), (s, False))
+
+
+class TemplateRegistryTests(unittest.TestCase):
+    """Every template folder is registered, and the trade_misinvoicing template works."""
+
+    def folders(self):
+        return sorted(p.name for p in nu.TEMPLATES_DIR.iterdir() if (p / "notebook_spec.json").exists())
+
+    def test_every_template_folder_has_a_default_course_and_an_alias(self):
+        for name in self.folders():
+            self.assertIn(name, nu.TEMPLATE_DEFAULT_COURSE, f"{name}: add it to TEMPLATE_DEFAULT_COURSE")
+            self.assertIn(name, nu.PRESET_ALIASES.values(), f"{name}: add an alias to PRESET_ALIASES")
+
+    def test_every_alias_points_at_a_real_template_folder(self):
+        for alias, folder in nu.PRESET_ALIASES.items():
+            self.assertTrue((nu.TEMPLATES_DIR / folder / "notebook_spec.json").exists(), f"{alias} -> {folder}")
+
+    def test_every_default_course_belongs_to_a_template(self):
+        for name in nu.TEMPLATE_DEFAULT_COURSE:
+            self.assertIn(name, self.folders())
+
+    def make(self, preset, **kwargs):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "out.ipynb")
+            with redirect_stdout(StringIO()):
+                nu.generate_notebook(preset, out, **kwargs)
+            with open(out, encoding="utf-8") as f:
+                return json.load(f)["cells"]
+
+    def test_all_trade_misinvoicing_aliases_give_the_same_notebook(self):
+        base = self.make("trade-misinvoicing")
+        self.assertEqual(self.make("trade_misinvoicing"), base)
+        self.assertEqual(self.make("tbml"), base)
+
+    def test_trade_misinvoicing_shape_and_course(self):
+        cells = self.make("tbml")
+        self.assertEqual(len(cells), 31)
+        self.assertEqual(sum(c["cell_type"] == "code" for c in cells), 15)
+        self.assertTrue(all(c["outputs"] == [] for c in cells if c["cell_type"] == "code"))
+        first = "".join(cells[0]["source"])
+        self.assertIn("**Student:** Abu Musa Sakib | **Course:** CSE 904 | **Roll No:** 10034", first)
+
+    def test_trade_misinvoicing_follows_the_options(self):
+        first = "".join(self.make("tbml", student_name="Test Person", course_code="CSE 777", roll_no="99")[0]["source"])
+        self.assertIn("**Student:** Test Person | **Course:** CSE 777 | **Roll No:** 99", first)
+
+
+class ExportNotebookTests(unittest.TestCase):
+    """export_notebook_to_template and the course_tool.py export-notebook command."""
+
+    NOTEBOOK = {
+        "cells": [
+            {"cell_type": "markdown", "metadata": {}, "source": ["# T\n", "**Student:** A | **Course:** CSE 1"]},
+            {"cell_type": "code", "metadata": {}, "outputs": [], "execution_count": None, "source": ["print(1)"]},
+        ],
+        "metadata": {},
+        "nbformat": 4,
+        "nbformat_minor": 2,
+    }
+
+    def write_notebook(self, d):
+        path = os.path.join(d, "nb.ipynb")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(self.NOTEBOOK, f)
+        return path
+
+    def test_default_spec_file_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            with redirect_stdout(StringIO()):
+                spec = nu.export_notebook_to_template(self.write_notebook(d), os.path.join(d, "out"))
+            self.assertEqual(spec.name, "notebook_spec.json")
+            self.assertTrue(spec.exists())
+
+    def test_custom_spec_file_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "out")
+            with redirect_stdout(StringIO()):
+                spec = nu.export_notebook_to_template(self.write_notebook(d), out, spec_filename="my_spec.json")
+            self.assertEqual(spec.name, "my_spec.json")
+            self.assertEqual(sorted(os.listdir(out)), ["cells", "my_spec.json"])
+
+    def test_a_template_exported_with_a_custom_spec_name_can_build_a_notebook(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "out")
+            with redirect_stdout(StringIO()):
+                spec = nu.export_notebook_to_template(self.write_notebook(d), out, spec_filename="my_spec.json")
+                nu.generate_notebook(str(spec), os.path.join(d, "new.ipynb"), course_code="CSE 777")
+            self.assertEqual(len(json.load(open(os.path.join(d, "new.ipynb"), encoding="utf-8"))["cells"]), 2)
+
+    def run_cli(self, d, *extra):
+        tool = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "course_tool.py")
+        return subprocess.run(
+            [sys.executable, tool, "export-notebook", self.write_notebook(d), os.path.join(d, "out"), *extra],
+            capture_output=True, text=True, timeout=120,
+        )
+
+    def test_course_tool_export_notebook_command_works(self):
+        # used to crash with: TypeError ... unexpected keyword argument 'spec_filename'
+        with tempfile.TemporaryDirectory() as d:
+            result = self.run_cli(d)
+            self.assertEqual(result.returncode, 0, result.stderr[-400:])
+            self.assertTrue(os.path.exists(os.path.join(d, "out", "notebook_spec.json")))
+
+    def test_course_tool_export_notebook_spec_name_option(self):
+        with tempfile.TemporaryDirectory() as d:
+            result = self.run_cli(d, "--spec-name", "custom.json")
+            self.assertEqual(result.returncode, 0, result.stderr[-400:])
+            self.assertTrue(os.path.exists(os.path.join(d, "out", "custom.json")))
+            self.assertFalse(os.path.exists(os.path.join(d, "out", "notebook_spec.json")))
 
 
 if __name__ == "__main__":

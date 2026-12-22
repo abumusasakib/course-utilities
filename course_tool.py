@@ -416,7 +416,10 @@ def main():
     md_parser = subparsers.add_parser("md-to-docx", help="Convert Markdown file to Word DOCX (powered by MD2Word)")
     md_parser.add_argument("input", help="Path to input Markdown file")
     md_parser.add_argument("output", help="Path to output DOCX file")
-    
+    md_parser.add_argument("--course", default=None, help="Course code for the cover page (e.g. 'CSE 906'); replaces COURSE_CODE in the file's '# Cover Page Info' block")
+    md_parser.add_argument("--student", default=None, help="Student name for the cover page; replaces STUDENT_NAME in the '# Cover Page Info' block")
+    md_parser.add_argument("--id", default=None, help="Student ID for the cover page; replaces STUDENT_ID in the '# Cover Page Info' block")
+
     # table-copy
     table_parser = subparsers.add_parser("table-copy", help="Copy header tables from one docx to another, optionally replacing the logo")
     table_parser.add_argument("src", help="Path to source DOCX file")
@@ -536,7 +539,8 @@ def main():
     elif args.command == "read-docx":
         print(DocxReaderHelper.extract_text(args.path, search_query=args.search))
     elif args.command == "md-to-docx":
-        convert_md_to_docx(args.input, args.output)
+        convert_md_to_docx(args.input, args.output, cover_overrides={
+            "COURSE_CODE": args.course, "STUDENT_NAME": args.student, "STUDENT_ID": args.id})
     elif args.command == "table-copy":
         copy_header_table(args.src, args.dest, logo_path=args.logo, logo_width=args.logo_width)
         print("Table copy completed successfully!")

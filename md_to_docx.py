@@ -644,7 +644,25 @@ def build_toc(doc, toc_items=None):
         if title.strip().startswith("Chapter") or title in ["Acknowledgements", "Preface", "List of Tables", "List of Abbreviations", "Abstract", "References"]:
             run_r.bold = True
 
-def convert_md_to_docx_custom(md_path, docx_path, doc=None):
+def read_cover_metadata(lines):
+    """`KEY: value` lines under "# Cover Page Info" (up to PAGE_BREAK) as a dict; {} if there is no such block."""
+    metadata = {}
+    for i, line in enumerate(lines):
+        if line.strip() == "# Cover Page Info":
+            for meta_line in lines[i + 1:]:
+                stripped = meta_line.strip()
+                if stripped == "PAGE_BREAK":
+                    break
+                if ":" in stripped:
+                    k, v = stripped.split(":", 1)
+                    metadata[k.strip()] = v.strip()
+            break
+    return metadata
+
+
+def convert_md_to_docx_custom(md_path, docx_path, doc=None, cover_overrides=None):
+    """cover_overrides: e.g. {"COURSE_CODE": "CSE 906", "STUDENT_NAME": "...", "STUDENT_ID": "..."}; a value
+    that is set replaces the same key in the file's "# Cover Page Info" block (or adds it)."""
     print(f"Converting {md_path} -> {docx_path}")
     if doc is None:
         doc = Document()
@@ -673,8 +691,10 @@ def convert_md_to_docx_custom(md_path, docx_path, doc=None):
 
     in_code_block = False
     code_text = []
+    cover_overrides_applied = False
 
     md_dir = os.path.dirname(os.path.abspath(md_path))
+    metadata = read_cover_metadata(lines)  # read before the main loop: LOGO_PATH is needed for the logo lookup
     logo_candidates = []
     if 'LOGO_PATH' in metadata:
         logo_candidates.append(metadata['LOGO_PATH'])
@@ -713,6 +733,9 @@ def convert_md_to_docx_custom(md_path, docx_path, doc=None):
                     k, v = meta_line.split(":", 1)
                     metadata[k.strip()] = v.strip()
                 line_idx += 1
+            if cover_overrides:
+                metadata.update({k: v for k, v in cover_overrides.items() if v})
+                cover_overrides_applied = True
             build_cover_page(doc, metadata, logo_path)
             continue
 
@@ -866,10 +889,12 @@ def convert_md_to_docx_custom(md_path, docx_path, doc=None):
         add_inline_formatting(p, line.rstrip('\n'))
         line_idx += 1
             
+    if cover_overrides and any(cover_overrides.values()) and not cover_overrides_applied:
+        print("Note: --course/--student/--id only change a cover page, and this file has no '# Cover Page Info' block.")
     doc.save(docx_path)
     print(f"Successfully saved to {docx_path}")
 
-def convert_md_to_docx(md_path, docx_path, doc=None):
+def convert_md_to_docx(md_path, docx_path, doc=None, cover_overrides=None):
     try:
         with open(md_path, 'r', encoding='utf-8') as f:
             text = f.read()
@@ -878,8 +903,10 @@ def convert_md_to_docx(md_path, docx_path, doc=None):
         sys.exit(1)
         
     if "# Cover Page Info" in text or "PAGE_BREAK" in text:
-        convert_md_to_docx_custom(md_path, docx_path, doc=doc)
+        convert_md_to_docx_custom(md_path, docx_path, doc=doc, cover_overrides=cover_overrides)
     else:
+        if cover_overrides and any(cover_overrides.values()):
+            print("Note: --course/--student/--id only change a cover page, and this file has no '# Cover Page Info' block.")
         convert_md_to_docx_pandoc(md_path, docx_path)
 
 if __name__ == "__main__":

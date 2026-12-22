@@ -116,12 +116,19 @@ Extracts page text, supports page range filtering, multi-keyword search, output 
 
 High-fidelity conversion of Markdown files into formatted Word documents with table borders, inline code formatting, LaTeX math symbols, and automatic Mermaid diagram image rendering.
 
-- **Usage**: `python course_tool.py md-to-docx <input.md> <output.docx>`
+- **Usage**: `python course_tool.py md-to-docx <input.md> <output.docx> [--course CODE] [--student NAME] [--id ID]`
 - **Example**:
 
   ```bash
   python course_tool.py md-to-docx "d:\courses\cse201\slides\assignment.md" "d:\courses\cse201\slides\assignment.docx"
+
+  # Same file, with the cover page details set from the command line
+  python course_tool.py md-to-docx assignment.md assignment.docx --course "CSE 906" --student "Abu Musa Sakib" --id 10034
   ```
+
+- **Cover page**: a file that contains a `# Cover Page Info` block gets a formatted cover page. The block is `KEY: value` lines that end at a `PAGE_BREAK` line. Keys used: `TITLE`, `COURSE_CODE`, `COURSE_NAME`, `DOCUMENT_TYPE`, `STUDENT_NAME`, `STUDENT_ID`, `INSTRUCTOR`, `DATE` and `LOGO_PATH`.
+- **Setting it from the command line**: `--course`, `--student` and `--id` replace `COURSE_CODE`, `STUDENT_NAME` and `STUDENT_ID` from the file (and add the key if the file lacks it). An option you leave out keeps the file's value. They only affect a cover page: a file without a `# Cover Page Info` block prints a note and is converted as before.
+- **Tests**: `python -m unittest test_md_to_docx -v`
 
 ---
 
@@ -196,6 +203,9 @@ Modular Jupyter notebook lifecycle utilities powered by `notebook_utils`.
   | --- | --- | --- |
   | `default-pca`, `pca`, `pca-classifier`, `pca_classifier` | `pca_classifier` | CSE 903 by default, set by `--course` |
   | `apriori`, `apriori-lab`, `apriori_lab`, `lab1`, `lab-1` | `apriori_lab` | CSE 906 by default, set by `--course` |
+  | `trade-misinvoicing`, `trade_misinvoicing`, `tbml` | `trade_misinvoicing` | CSE 904 by default, set by `--course` |
+
+  The `trade_misinvoicing` notebook (31 cells, from the CSE 904 trade-misinvoicing project) imports `src.data_loader`, `src.data_cleaner`, `src.model_trainer` and `src.model_evaluator`, so create it inside a project that has that `src` package, for example next to `Trade-Misinvoicing-Analysis/notebooks/`. Its header is generated in the standard format, so it carries `| **Roll No:** 10034`, which the original notebook's header did not have.
 
   The first argument can also be a template folder, a `notebook_spec.json`, or any JSON spec file. Options: `--student` (default "Abu Musa Sakib"), `--course`, `--roll` (default 10034) and `--run`.
 
@@ -203,9 +213,10 @@ Modular Jupyter notebook lifecycle utilities powered by `notebook_utils`.
   - `--student` and `--roll` are written into a header line that starts with `**Student:**` (for example `**Student:** Abu Musa Sakib | **Course:** CSE 903 | **Roll No:** 10034`).
   - A header with a `**Course:**` line but no student line (the `apriori_lab` header) gets `**Student:** NAME | **Roll No:** ROLL` as a new line right after the course line, but only when you pass `--student` and/or `--roll`; the one you leave out uses its default ("Abu Musa Sakib", 10034). Only the first such header cell gets it, and nothing is added without those options.
   - `--course` is written into that `**Student:**` line, and also into a `**Course:** CODE: Title` line, where only the code is replaced: `CSE 906: Advanced Data Mining / Pattern Mining` becomes `CSE 777: Advanced Data Mining / Pattern Mining`. This happens only when you pass `--course`, only in markdown cells, and only for a value that starts with a code such as `CSE 906`; a `**Course:**` line without one is left alone.
-  - If you leave `--course` out, the template's own default is used: `pca_classifier` = CSE 903, `apriori_lab` = CSE 906, any other spec or folder = CSE 906. A `**Course:**` line is not rewritten in that case, so a spec with its own course text keeps it. `course_tool.py create-notebook` and `notebook_utils.py create` behave the same.
+  - If you leave `--course` out, the template's own default is used: `pca_classifier` = CSE 903, `apriori_lab` = CSE 906, `trade_misinvoicing` = CSE 904, any other spec or folder = CSE 906. A `**Course:**` line is not rewritten in that case, so a spec with its own course text keeps it. `course_tool.py create-notebook` and `notebook_utils.py create` behave the same.
   - An explicit `--course "CSE 777"` always wins over the default.
-  - The defaults live in `TEMPLATE_DEFAULT_COURSE` and `DEFAULT_COURSE` in `notebook_utils/notebook_utils.py`. Add a line there when you add a template.
+  - The defaults live in `TEMPLATE_DEFAULT_COURSE` and `DEFAULT_COURSE` in `notebook_utils/notebook_utils.py`.
+  - **Adding a template:** `python notebook_utils/notebook_utils.py export path/to/notebook.ipynb notebook_utils/templates --name my_template` writes `notebook_utils/templates/my_template/` (one file per cell plus `notebook_spec.json`). `python course_tool.py export-notebook path/to/notebook.ipynb OUTPUT_DIR [--spec-name FILE.json]` does the same into a folder you choose, without the `--name` subfolder. Then add its aliases to `PRESET_ALIASES` and its course to `TEMPLATE_DEFAULT_COURSE`. If the first markdown cell has a `**Student:**` line or a `**Course:**` line, `--student`, `--roll` and `--course` work on it with no other change. A test checks that every template folder has a default course and an alias.
 
   **Writing a spec file.** `notebook_spec.json` has a `cells` list. Each cell has a `cell_type` (`code` or `markdown`, default `code`) and its text from one of: `file` (a path relative to the spec's folder, usually under `cells/`), `content` (a string), or `source`. `source` may be a string or a list of lines; lines in a list that lack a trailing newline get one, except the last line. Optional keys: `metadata` on a cell, and `output_file`, `metadata`, `nbformat` and `nbformat_minor` at the top level.
 

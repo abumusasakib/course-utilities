@@ -171,7 +171,8 @@ def export_notebook_to_template(
     output_dir: Union[str, pathlib.Path],
     template_name: Optional[str] = None,
     metadata: Optional[Dict[str, Any]] = None,
-    cells_subfolder: str = "cells"
+    cells_subfolder: str = "cells",
+    spec_filename: str = "notebook_spec.json"
 ) -> pathlib.Path:
     """
     Deconstructs a Jupyter notebook (.ipynb file, dict, or cell list) into individual
@@ -183,9 +184,10 @@ def export_notebook_to_template(
         template_name: Optional subfolder name inside output_dir.
         metadata: Optional kernelspec/language notebook metadata.
         cells_subfolder: Subdirectory name for cell files (default: 'cells').
+        spec_filename: File name for the specification JSON (default: 'notebook_spec.json').
 
     Returns:
-        pathlib.Path to generated notebook_spec.json.
+        pathlib.Path to the generated specification JSON (notebook_spec.json by default).
     """
     out_base = pathlib.Path(output_dir)
     if template_name:
@@ -272,7 +274,7 @@ def export_notebook_to_template(
         "cells": spec_entries
     }
 
-    spec_file = out_base / "notebook_spec.json"
+    spec_file = out_base / spec_filename
     with open(spec_file, "w", encoding="utf-8") as f:
         json.dump(spec_dict, f, indent=2)
 
@@ -294,6 +296,9 @@ PRESET_ALIASES = {
     "apriori_lab": "apriori_lab",
     "lab1": "apriori_lab",
     "lab-1": "apriori_lab",
+    "trade-misinvoicing": "trade_misinvoicing",
+    "trade_misinvoicing": "trade_misinvoicing",
+    "tbml": "trade_misinvoicing",
 }
 
 # Course code stamped into a template's header when --course / course_code is not given.
@@ -301,6 +306,7 @@ PRESET_ALIASES = {
 TEMPLATE_DEFAULT_COURSE = {
     "pca_classifier": "CSE 903",
     "apriori_lab": "CSE 906",
+    "trade_misinvoicing": "CSE 904",
 }
 DEFAULT_COURSE = "CSE 906"
 DEFAULT_STUDENT = "Abu Musa Sakib"
