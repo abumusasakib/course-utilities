@@ -96,6 +96,24 @@ Tests, using a fake client with no network: `python -m unittest notes_sync.test_
 
 ---
 
+### Anchor
+`sync_pipeline.py to-anchor` (or `anchor_client.py sync`) creates or updates one Anchor note per Markdown file. It needs `ANCHOR_URL` and `ANCHOR_TOKEN` in `.env`.
+
+```bash
+python sync_pipeline.py to-anchor "D:/courses/pmaide/cse907/lecture notes" --tags "CSE907,lecture-notes"
+python anchor_client.py migrate-memos memos_prod.db --dry-run   # copy all memos; safe to run again
+```
+
+- A note is matched by its exact title (the leading `# Heading`, else the file name). Titles shared by several notes are skipped.
+- An update replaces the note's text and keeps its tags; hashtag-only lines become tags.
+- Anchor has no tables or math: tables are kept as code blocks and LaTeX stays as written.
+- Local images are uploaded when a note is first created, not on later updates.
+- `migrate-memos` expects the Memos `assets/` folder next to the database. It never overwrites a note it already copied.
+
+Tests, no network: `python -m unittest notes_sync.test_anchor_client -v`.
+
+---
+
 ## 4. `thread_search.py`
 Tool to search, analyze, and mine historical AI assistant conversations (Codex / Antigravity thread databases or text dumps).
 

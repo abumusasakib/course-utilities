@@ -463,6 +463,12 @@ def main():
     n2i.add_argument("--url", default=os.getenv("INKSTONE_URL", "https://inkstone.retail-tech.workers.dev"), help="Inkstone base URL")
     n2i.add_argument("--key", default=os.getenv("INKSTONE_API_KEY", "your_inkstone_api_key_here"), help="Inkstone API key")
 
+    # Subcommand: to-anchor
+    a2n = subparsers.add_parser("to-anchor", help="Create or update Anchor notes from Markdown files or folders")
+    a2n.add_argument("paths", nargs="+", help="Markdown files or folders")
+    a2n.add_argument("--tags", default="", help="Comma-separated tags (e.g. 'CSE905,midterm')")
+    a2n.add_argument("--dry-run", action="store_true")
+
     # Subcommand: note-to-memos
     n2m = subparsers.add_parser("note-to-memos", help="Sync or update a single markdown note to Memos via SSH SQLite")
     n2m.add_argument("file", help="Path to markdown note")
@@ -488,6 +494,13 @@ def main():
     l2m.add_argument("--memos-token", default=os.getenv("MEMOS_TOKEN", "your_memos_pat_token_here"), help="Memos PAT token")
 
     args = parser.parse_args()
+    if args.command == "to-anchor":
+        try:
+            from notes_sync.anchor_client import main as anchor_main
+        except ImportError:
+            from anchor_client import main as anchor_main
+        anchor_main(["sync", *args.paths, "--tags", args.tags] + (["--dry-run"] if args.dry_run else []))
+        return
 
     if args.command == "note-to-inkstone":
         sync_single_note_to_inkstone(
