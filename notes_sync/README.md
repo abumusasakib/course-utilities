@@ -105,9 +105,10 @@ python anchor_client.py migrate-memos memos_prod.db --dry-run   # copy all memos
 ```
 
 - A note is matched by its exact title (the leading `# Heading`, else the file name). Titles shared by several notes are skipped.
-- An update replaces the note's text and keeps its tags; hashtag-only lines become tags.
-- Anchor has no tables or math: tables are kept as code blocks and LaTeX stays as written.
-- Local images are uploaded when a note is first created, not on later updates.
+- An update replaces the note's text and keeps its tags; the replaced text stays in the note's history. Unchanged notes are not written.
+- Hashtag-only lines and front matter `tags:` become tags.
+- Anchor has no tables, math or inline code: tables are kept as code blocks, and LaTeX and `backticks` stay as written.
+- Local images are uploaded if the note has no attachment with the same file name; a changed image under the same name is not replaced.
 - `migrate-memos` expects the Memos `assets/` folder next to the database. It never overwrites a note it already copied.
 
 Tests, no network: `python -m unittest notes_sync.test_anchor_client -v`.

@@ -2,7 +2,8 @@
 """Client for a self-hosted Anchor notes server (https://github.com/zhfahim/anchor).
 
 Anchor stores notes as Quill Delta, not Markdown. Its editor has no tables or
-math, so tables are kept as monospace code blocks and LaTeX stays as written.
+math or inline code, so tables are kept as monospace code blocks, and LaTeX and
+`backticks` stay as written.
 
 Needs ANCHOR_URL and ANCHOR_TOKEN (Anchor: Settings > API token).
 
@@ -40,7 +41,7 @@ _TAG_LINE = re.compile(r"^\s*(?:#[^\s#]+\s*)+$")
 
 
 def _inline(text, attrs=None):
-    """Turn one line of Markdown into Delta ops; code and math are never re-parsed."""
+    """Turn one line of Markdown into Delta ops; code and math stay literal."""
     attrs = attrs or {}
     holes = []
 
@@ -57,11 +58,7 @@ def _inline(text, attrs=None):
                 if part:
                     ops.append(op(part, current))
                 continue
-            hole = holes[int(part)]
-            if hole["code"] is not None:
-                ops.append(op(hole["code"], {**current, "code": True}))
-            else:
-                ops.append(op(hole["math"], current))
+            ops.append(op(holes[int(part)][0], current))
 
     def walk(chunk, current):
         last = 0
@@ -146,7 +143,8 @@ def split_title(markdown, fallback):
     lines = markdown.lstrip("\n").split("\n")
     heading = _HEADING.match(lines[0]) if lines else None
     if heading:
-        plain = "".join(o["insert"] for o in _inline(heading[2])).strip()
+        # Titles are plain text, so drop the backticks that note bodies keep.
+        plain = re.sub(r"`+", "", "".join(o["insert"] for o in _inline(heading[2]))).strip()
         return plain, "\n".join(lines[1:]).lstrip("\n")
     return fallback, markdown
 
@@ -266,6 +264,36 @@ def memos_to_items(db_path):
     return items, attachments, missing
 
 
+def front_matter_tags(text):
+    """Return (text without front matter, its tags)."""
+    block = re.match(r"\A---\n(.*?)\n---\n", text, flags=re.S)
+    if not block:
+        return text, []
+    tags = []
+    found = re.search(r"(?m)^tags:[ \t]*(\[.*?\]|.*(?:\n[ \t]*-[ \t]+.*)*)", block[1])
+    if found:
+        value = found[1].strip()
+        parts = re.split(r"(?m)^[ \t]*-[ \t]+", value) if value.startswith("-") else value.strip("[]").split(",")
+        tags = [t.strip().strip("\"'") for t in parts if t.strip()]
+    return text[block.end():], tags
+
+
+def attach_missing(api, note_id, images):
+    """Upload the images the note does not already have, matched by file name."""
+    if not images:
+        return 0
+    stored = api.request(f"/api/notes/{note_id}/attachments")
+    have = {a["originalFilename"] for a in stored}
+    position = max((a["position"] for a in stored), default=-1) + 1
+    sent = 0
+    for name, blob in images:
+        if name not in have:
+            api.attach(note_id, name, blob, position + sent)
+            have.add(name)
+            sent += 1
+    return sent
+
+
 def take_local_images(markdown, base_dir):
     """Swap local image links for a marker; return (body, [(filename, bytes)])."""
     files = []
@@ -315,36 +343,48 @@ def sync_files(paths, api, tags=(), dry_run=False):
                 files += [os.path.join(root, n) for n in sorted(names) if n.lower().endswith(".md")]
         else:
             files.append(path)
-    existing = {}
-    for note in ([] if dry_run else api.notes()):
-        existing.setdefault(note["title"], []).append(note)
+    existing, names = {}, {}
+    if not dry_run:
+        for note in api.notes():
+            existing.setdefault(note["title"], []).append(note)
+        names = {t["id"]: t["name"] for t in api.request("/api/tags")}
     for path in files:
         with open(path, encoding="utf-8") as handle:
-            text = handle.read()
-        text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
+            text = handle.read().replace("\r\n", "\n")
+        text, file_tags = front_matter_tags(text)
         body, line_tags = strip_tag_lines(text)
         title, body = split_title(body, os.path.splitext(os.path.basename(path))[0])
         body, images = take_local_images(body, os.path.dirname(os.path.abspath(path)))
-        item = note_item(os.path.basename(path), title, body, list(tags) + line_tags)
+        item = note_item(os.path.basename(path), title, body, list(tags) + file_tags + line_tags)
         matches = existing.get(item["title"], [])
         if dry_run:
             print("would sync:", item["title"], item["tagNames"])
         elif len(matches) > 1:
             print("skipped, several notes share this title:", item["title"])
         elif matches:
-            # Keep the tags already on the note and add any new ones.
             current = api.request(f"/api/notes/{matches[0]['id']}")
-            have = [t["name"] for t in api.request("/api/tags") if t["id"] in current.get("tagIds", [])]
-            api.request(f"/api/notes/{current['id']}", "PATCH", {
-                "content": item["content"], "tagIds": api.tag_ids(unique(have + item["tagNames"]))})
-            print("updated:", item["title"])
+            have_ids = current.get("tagIds", [])
+            # Keep the tags already on the note and add any new ones.
+            have = [names[i] for i in have_ids if i in names]
+            added = [t for t in item["tagNames"] if t.lower() not in {h.lower() for h in have}]
+            change = {}
+            if json.loads(current.get("content") or "null") != json.loads(item["content"]):
+                # Keep the text being replaced as its own entry in the note's history.
+                change.update(content=item["content"], replacesOtherEdit=True)
+            if added:
+                new_ids = api.tag_ids(added)
+                names.update(zip(new_ids, added))
+                change["tagIds"] = have_ids + new_ids
+            if change:
+                api.request(f"/api/notes/{current['id']}", "PATCH", change)
+            sent = attach_missing(api, current["id"], images)
+            print("updated:" if change or sent else "unchanged:", item["title"])
         else:
             result = api.import_notes([item])[0]
             print(f"{result['status']}:", item["title"], result.get("error") or "")
-            # Images go up with new notes only, so repeat runs add no duplicates.
             if result["status"] == "created":
-                for position, (name, blob) in enumerate(images):
-                    api.attach(result["noteId"], name, blob, position)
+                attach_missing(api, result["noteId"], images)
+                existing[item["title"]] = [{"id": result["noteId"]}]
 
 
 def main(argv=None):
