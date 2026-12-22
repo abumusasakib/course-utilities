@@ -84,6 +84,11 @@ python sync_pipeline.py local-to-memos \
   --ssh-key "~/.ssh/id_ed25519"
 ```
 
+### Tags in Memos (existing memos keep theirs)
+When a memo already exists (matched by its exact `# Title` heading), `local-to-memos` updates its text but **keeps the tag line it already has**, the hashtag-only line under the heading. Tags you pass with `--tags` are added to that line if it lacks them. A memo that does not exist yet gets the generated (or `--tags`) tag line. The Inkstone sync is unchanged and still writes its own tags.
+
+`memos_remote_runner.py --replace-tags` restores the old behaviour (generated tags replace the existing line). Tests, using a throwaway database only: `python -m unittest notes_sync.test_memos_remote_runner -v`.
+
 ---
 
 ## 4. `thread_search.py`

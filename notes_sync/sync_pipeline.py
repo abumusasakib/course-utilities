@@ -260,7 +260,8 @@ def sync_single_note_to_memos_ssh(file_path: str, tags: Optional[str] = None, ti
     payload_data = {
         "title": clean_title,
         "content": full_text,
-        "memo_id": memo_id
+        "memo_id": memo_id,
+        "explicit_tags": tag_header or None
     }
 
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
@@ -310,7 +311,8 @@ def sync_local_to_memos_ssh(dir_path: str, tags: Optional[str], ssh_host: str, s
             tag_header = " ".join(f"#{t}" for t in extracted)
             
         full_text = f"# {title}\n\n{tag_header}\n\n{body}" if tag_header else f"# {title}\n\n{body}"
-        notes_data.append({"title": title, "content": full_text})
+        # Only tags given on the command line count as explicit; generated ones must not overwrite tags a memo already has.
+        notes_data.append({"title": title, "content": full_text, "explicit_tags": tags.strip() if tags else None})
 
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
         json.dump(notes_data, tf)
