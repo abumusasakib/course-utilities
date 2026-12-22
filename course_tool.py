@@ -469,9 +469,9 @@ def main():
     notebook_parser = subparsers.add_parser("create-notebook", help="Create/generate a Jupyter Notebook from a JSON configuration")
     notebook_parser.add_argument("config", help="Path to notebook JSON configuration file (or preset alias like 'default-pca', 'apriori-lab')")
     notebook_parser.add_argument("output", nargs="?", default=None, help="Path where the output IPYNB notebook should be written")
-    notebook_parser.add_argument("--student", default="Abu Musa Sakib", help="Student name for template")
+    notebook_parser.add_argument("--student", default=None, help="Student name for template (default: Abu Musa Sakib); when given, a header without a student line, such as apriori-lab's, gets one")
     notebook_parser.add_argument("--course", default=None, help="Course code for template (default depends on the template, e.g. default-pca = CSE 903, apriori-lab = CSE 906)")
-    notebook_parser.add_argument("--roll", default="10034", help="Roll number for template")
+    notebook_parser.add_argument("--roll", default=None, help="Roll number for template (default: 10034); when given, a header without a student line, such as apriori-lab's, gets one")
     notebook_parser.add_argument("--run", action="store_true", help="Immediately execute notebook headlessly after creation")
 
     # export-notebook

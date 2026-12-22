@@ -195,14 +195,16 @@ Modular Jupyter notebook lifecycle utilities powered by `notebook_utils`.
   | Preset aliases | Template | Course in the header |
   | --- | --- | --- |
   | `default-pca`, `pca`, `pca-classifier`, `pca_classifier` | `pca_classifier` | CSE 903 by default, set by `--course` |
-  | `apriori`, `apriori-lab`, `apriori_lab`, `lab1`, `lab-1` | `apriori_lab` | CSE 906, fixed text in the template |
+  | `apriori`, `apriori-lab`, `apriori_lab`, `lab1`, `lab-1` | `apriori_lab` | CSE 906 by default, set by `--course` |
 
   The first argument can also be a template folder, a `notebook_spec.json`, or any JSON spec file. Options: `--student` (default "Abu Musa Sakib"), `--course`, `--roll` (default 10034) and `--run`.
 
   **How the course code works.**
-  - `--course`, `--student` and `--roll` are written into the notebook's header cell, but only into a line that starts with `**Student:**` (for example `**Student:** Abu Musa Sakib | **Course:** CSE 903 | **Roll No:** 10034`). A template without such a line is not changed by these options. `apriori_lab` has none, so its header stays as written in the template.
-  - If you leave `--course` out, the template's own default is used: `pca_classifier` = CSE 903, `apriori_lab` = CSE 906, any other spec or folder = CSE 906. `course_tool.py create-notebook` and `notebook_utils.py create` behave the same.
-  - An explicit `--course "CSE 777"` always wins over the default (for a template that has the `**Student:**` line).
+  - `--student` and `--roll` are written into a header line that starts with `**Student:**` (for example `**Student:** Abu Musa Sakib | **Course:** CSE 903 | **Roll No:** 10034`).
+  - A header with a `**Course:**` line but no student line (the `apriori_lab` header) gets `**Student:** NAME | **Roll No:** ROLL` as a new line right after the course line, but only when you pass `--student` and/or `--roll`; the one you leave out uses its default ("Abu Musa Sakib", 10034). Only the first such header cell gets it, and nothing is added without those options.
+  - `--course` is written into that `**Student:**` line, and also into a `**Course:** CODE: Title` line, where only the code is replaced: `CSE 906: Advanced Data Mining / Pattern Mining` becomes `CSE 777: Advanced Data Mining / Pattern Mining`. This happens only when you pass `--course`, only in markdown cells, and only for a value that starts with a code such as `CSE 906`; a `**Course:**` line without one is left alone.
+  - If you leave `--course` out, the template's own default is used: `pca_classifier` = CSE 903, `apriori_lab` = CSE 906, any other spec or folder = CSE 906. A `**Course:**` line is not rewritten in that case, so a spec with its own course text keeps it. `course_tool.py create-notebook` and `notebook_utils.py create` behave the same.
+  - An explicit `--course "CSE 777"` always wins over the default.
   - The defaults live in `TEMPLATE_DEFAULT_COURSE` and `DEFAULT_COURSE` in `notebook_utils/notebook_utils.py`. Add a line there when you add a template.
 
   **Writing a spec file.** `notebook_spec.json` has a `cells` list. Each cell has a `cell_type` (`code` or `markdown`, default `code`) and its text from one of: `file` (a path relative to the spec's folder, usually under `cells/`), `content` (a string), or `source`. `source` may be a string or a list of lines; lines in a list that lack a trailing newline get one, except the last line. Optional keys: `metadata` on a cell, and `output_file`, `metadata`, `nbformat` and `nbformat_minor` at the top level.

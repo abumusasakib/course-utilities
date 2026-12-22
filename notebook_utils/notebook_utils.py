@@ -13,11 +13,15 @@ Provides reusable mechanisms to:
 3. Run / Execute Jupyter notebooks headlessly using nbclient and persist all cell outputs,
    tables, and graphical plots into the .ipynb file.
 
-Course code in the header: --course / --student / --roll are written into a header line that
-starts with "**Student:**" (only the pca_classifier template has one). When --course is not
-given, TEMPLATE_DEFAULT_COURSE decides (pca_classifier = CSE 903, apriori_lab = CSE 906,
-anything else DEFAULT_COURSE). A cell "source" given as a list of lines gets the missing
-newlines added. Full description: UTILITIES_GUIDE.md, section 10. Tests:
+Header options: --student / --roll are written into a header line that starts with
+"**Student:**" (the pca_classifier template has one). A header with a "**Course:**" line but no
+student line (apriori_lab) gets "**Student:** NAME | **Roll No:** ROLL" after the course line, but
+only when --student and/or --roll is given. --course goes into the Student line and also
+replaces the code in a "**Course:** CSE 906: Title" line, but only when --course is given.
+Without it, TEMPLATE_DEFAULT_COURSE decides (pca_classifier = CSE 903, apriori_lab = CSE 906,
+anything else DEFAULT_COURSE) and "**Course:**" lines are not rewritten.
+A cell "source" given as a list of lines gets the missing newlines added.
+Full description: UTILITIES_GUIDE.md, section 10. Tests:
     python -m unittest notebook_utils.test_notebook_utils -v
 """
 
@@ -26,6 +30,7 @@ import copy
 import json
 import os
 import pathlib
+import re
 import sys
 import warnings
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -298,6 +303,53 @@ TEMPLATE_DEFAULT_COURSE = {
     "apriori_lab": "CSE 906",
 }
 DEFAULT_COURSE = "CSE 906"
+DEFAULT_STUDENT = "Abu Musa Sakib"
+DEFAULT_ROLL = "10034"
+
+# "**Course:** CSE 906: Advanced Data Mining ..." -> group 2 is the course code at the start of the value.
+COURSE_LINE_RE = re.compile(r"^(\s*\*\*Course:\*\*\s*)([A-Za-z]{2,6}\s?\d{2,4}[A-Za-z]?)(.*)$")
+
+
+def apply_course_code(content: str, course_code: str) -> str:
+    """Replace the course code in `**Course:** <code>...` lines, keeping the rest of each line.
+
+    Only a code at the start of the value is replaced ("CSE 906: Advanced Data Mining" becomes
+    "CSE 777: Advanced Data Mining"); trailing spaces and line endings stay. A `**Course:**` line
+    with no recognizable code, and any line that is not a `**Course:**` line, is left unchanged.
+    """
+    out = []
+    for line in content.splitlines(keepends=True):
+        body = line.rstrip("\r\n")
+        eol = line[len(body):]
+        m = COURSE_LINE_RE.match(body)
+        out.append(f"{m.group(1)}{course_code}{m.group(3)}{eol}" if m else line)
+    return "".join(out)
+
+
+def add_student_line(content: str, student_name: str, roll_no: str) -> Tuple[str, bool]:
+    """Insert `**Student:** NAME | **Roll No:** ROLL` right after the first `**Course:**` line.
+
+    For headers that have a course line but no student line (apriori_lab). The new line copies the
+    course line's trailing spaces (a Markdown line break) and line ending. Returns (content, inserted);
+    nothing is changed when the text already has a `**Student:**` line or has no `**Course:**` line.
+    """
+    if "**Student:**" in content:
+        return content, False
+    lines = content.splitlines(keepends=True)
+    for idx, line in enumerate(lines):
+        body = line.rstrip("\r\n")
+        if not body.lstrip().startswith("**Course:**"):
+            continue
+        eol = line[len(body):]
+        trailing = body[len(body.rstrip(" ")):]
+        new_line = f"**Student:** {student_name} | **Roll No:** {roll_no}{trailing}"
+        if eol:
+            lines.insert(idx + 1, new_line + eol)
+        else:  # the course line was the last line, without a line ending
+            lines[idx] = body + "\n"
+            lines.insert(idx + 1, new_line)
+        return "".join(lines), True
+    return content, False
 
 
 def resolve_spec_path(config_path_or_keyword: str) -> Tuple[pathlib.Path, pathlib.Path]:
@@ -340,13 +392,22 @@ def build_notebook_from_spec(
     base_dir: pathlib.Path,
     student_name: Optional[str] = None,
     course_code: Optional[str] = None,
-    roll_no: Optional[str] = None
+    roll_no: Optional[str] = None,
+    course_explicit: bool = False,
+    identity_explicit: bool = False
 ) -> Dict[str, Any]:
     """
     Constructs a notebook dictionary from a specification structure.
     Reads cell contents from individual files if specified, or falls back to inline content.
+
+    course_explicit: True when the user chose the course code (--course). Only then is the code in
+    a markdown `**Course:** <code>...` line rewritten; a "**Student:**" header line always gets it.
+    identity_explicit: True when the user chose --student and/or --roll. Only then is a
+    `**Student:** NAME | **Roll No:** ROLL` line added to the first markdown cell that has a
+    `**Course:**` line but no student line (a header with a student line is rewritten as before).
     """
     cells = []
+    student_line_done = False
     for item in spec_data.get("cells", []):
         cell_type = item.get("cell_type", "code")
         metadata = item.get("metadata", {})
@@ -383,6 +444,20 @@ def build_notebook_from_spec(
                     lines[idx] = f"**Student:** {student_name} | **Course:** {c_code} | **Roll No:** {r_no}\n"
             content = "".join(lines)
 
+        # An explicit --course also updates a "**Course:** CSE 906: Title" line (not a Student line)
+        if course_explicit and course_code and cell_type == "markdown" and "**Course:**" in content:
+            content = "".join(
+                line if "**Student:**" in line else apply_course_code(line, course_code)
+                for line in content.splitlines(keepends=True)
+            )
+
+        # Explicit --student / --roll: give a course-only header (apriori_lab) a student line too
+        if cell_type == "markdown" and not student_line_done:
+            if "**Student:**" in content:
+                student_line_done = True  # this header already carries the student line
+            elif identity_explicit and student_name and "**Course:**" in content:
+                content, student_line_done = add_student_line(content, student_name, roll_no or DEFAULT_ROLL)
+
         cells.append(create_cell(cell_type, content, metadata=metadata))
 
     notebook = {
@@ -406,18 +481,26 @@ def build_notebook_from_spec(
 def generate_notebook(
     config_path_or_keyword: str,
     output_path: Optional[Union[str, pathlib.Path]] = None,
-    student_name: str = "Abu Musa Sakib",
+    student_name: Optional[str] = None,
     course_code: Optional[str] = None,
-    roll_no: str = "10034",
+    roll_no: Optional[str] = None,
     execute: bool = False
 ) -> str:
     """
     Generates a Jupyter Notebook based on an individual-file template spec,
     a keyword preset, or a JSON configuration. Optionally executes it immediately.
 
+    student_name, roll_no: when None, DEFAULT_STUDENT / DEFAULT_ROLL are used. Passing either one
+    also adds a student line to a header that has none (see build_notebook_from_spec).
     course_code: when None, the template's own default is used (see TEMPLATE_DEFAULT_COURSE).
     """
     spec_path, base_dir = resolve_spec_path(config_path_or_keyword)
+    course_explicit = course_code is not None
+    identity_explicit = student_name is not None or roll_no is not None
+    if student_name is None:
+        student_name = DEFAULT_STUDENT
+    if roll_no is None:
+        roll_no = DEFAULT_ROLL
     if course_code is None:
         course_code = TEMPLATE_DEFAULT_COURSE.get(base_dir.name, DEFAULT_COURSE)
     with open(spec_path, "r", encoding="utf-8") as f:
@@ -428,7 +511,9 @@ def generate_notebook(
         base_dir=base_dir,
         student_name=student_name,
         course_code=course_code,
-        roll_no=roll_no
+        roll_no=roll_no,
+        course_explicit=course_explicit,
+        identity_explicit=identity_explicit
     )
 
     final_output_path = output_path or spec_data.get("output_file")
@@ -475,7 +560,7 @@ def main():
         default=None,
         help="Path where the output IPYNB notebook should be written"
     )
-    create_parser.add_argument("--student", default="Abu Musa Sakib", help="Student name for metadata headers")
+    create_parser.add_argument("--student", default=None, help=f"Student name for metadata headers (default: {DEFAULT_STUDENT}); when given, a header without a student line gets one")
     create_parser.add_argument(
         "--course",
         default=None,
@@ -483,7 +568,7 @@ def main():
              + ", ".join(f"{k} = {v}" for k, v in TEMPLATE_DEFAULT_COURSE.items())
              + f"; otherwise {DEFAULT_COURSE})"
     )
-    create_parser.add_argument("--roll", default="10034", help="Roll number for metadata headers")
+    create_parser.add_argument("--roll", default=None, help=f"Roll number for metadata headers (default: {DEFAULT_ROLL}); when given, a header without a student line gets one")
     create_parser.add_argument("--run", action="store_true", help="Immediately execute the created notebook")
 
     # 2. run subcommand (generalizes run_notebook.py)
