@@ -101,6 +101,13 @@ class DocxReaderHelper:
 import subprocess
 
 def render_mermaid_to_png(mermaid_code, output_png_path, max_attempts=4):
+    # mermaid.ink is a free, shared public API. Rendering a doc with many
+    # diagrams fires requests at it in quick succession, which occasionally
+    # gets a transient failure back (e.g. 503 Service Unavailable) even
+    # though the same request succeeds a moment later. Retry with backoff
+    # instead of giving up after one try, so one flaky request doesn't leave
+    # a diagram silently un-rendered (its raw ```mermaid source text prints
+    # in the PDF instead, with no error surfaced anywhere in the final file).
     code_bytes = mermaid_code.strip().encode('utf-8')
     base64_string = base64.urlsafe_b64encode(code_bytes).decode('utf-8').rstrip('=')
     # Render at high resolution: scale=3 with width=1200 for crisp, vector-grade print quality
@@ -120,7 +127,10 @@ def render_mermaid_to_png(mermaid_code, output_png_path, max_attempts=4):
         except Exception as e:
             last_error = e
             if attempt < max_attempts:
-                time.sleep(1.0 * attempt)
+                wait_s = 2 * attempt
+                print(f"Warning: Mermaid render attempt {attempt}/{max_attempts} failed ({e}); retrying in {wait_s}s...")
+                time.sleep(wait_s)
+
     print(f"Warning: Failed to render Mermaid diagram via mermaid.ink after {max_attempts} attempts: {last_error}")
     return False
 
