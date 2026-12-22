@@ -190,6 +190,25 @@ Modular Jupyter notebook lifecycle utilities powered by `notebook_utils`.
   python course_tool.py create-notebook default-pca "pca_lab.ipynb" --run
   ```
 
+  Presets (each one is a template folder under `notebook_utils/templates/`):
+
+  | Preset aliases | Template | Course in the header |
+  | --- | --- | --- |
+  | `default-pca`, `pca`, `pca-classifier`, `pca_classifier` | `pca_classifier` | CSE 903 by default, set by `--course` |
+  | `apriori`, `apriori-lab`, `apriori_lab`, `lab1`, `lab-1` | `apriori_lab` | CSE 906, fixed text in the template |
+
+  The first argument can also be a template folder, a `notebook_spec.json`, or any JSON spec file. Options: `--student` (default "Abu Musa Sakib"), `--course`, `--roll` (default 10034) and `--run`.
+
+  **How the course code works.**
+  - `--course`, `--student` and `--roll` are written into the notebook's header cell, but only into a line that starts with `**Student:**` (for example `**Student:** Abu Musa Sakib | **Course:** CSE 903 | **Roll No:** 10034`). A template without such a line is not changed by these options. `apriori_lab` has none, so its header stays as written in the template.
+  - If you leave `--course` out, the template's own default is used: `pca_classifier` = CSE 903, `apriori_lab` = CSE 906, any other spec or folder = CSE 906. `course_tool.py create-notebook` and `notebook_utils.py create` behave the same.
+  - An explicit `--course "CSE 777"` always wins over the default (for a template that has the `**Student:**` line).
+  - The defaults live in `TEMPLATE_DEFAULT_COURSE` and `DEFAULT_COURSE` in `notebook_utils/notebook_utils.py`. Add a line there when you add a template.
+
+  **Writing a spec file.** `notebook_spec.json` has a `cells` list. Each cell has a `cell_type` (`code` or `markdown`, default `code`) and its text from one of: `file` (a path relative to the spec's folder, usually under `cells/`), `content` (a string), or `source`. `source` may be a string or a list of lines; lines in a list that lack a trailing newline get one, except the last line. Optional keys: `metadata` on a cell, and `output_file`, `metadata`, `nbformat` and `nbformat_minor` at the top level.
+
+  Tests for this part: `python -m unittest notebook_utils.test_notebook_utils -v`.
+
 - **Headlessly Execute Notebook**:
   Executes cells headlessly via `nbclient`, saving output figures, logs, tables, and execution counts back into the notebook.
 

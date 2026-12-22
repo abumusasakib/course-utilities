@@ -12,6 +12,13 @@ Provides reusable mechanisms to:
    - Direct JSON specification files or standard embedded notebook configs
 3. Run / Execute Jupyter notebooks headlessly using nbclient and persist all cell outputs,
    tables, and graphical plots into the .ipynb file.
+
+Course code in the header: --course / --student / --roll are written into a header line that
+starts with "**Student:**" (only the pca_classifier template has one). When --course is not
+given, TEMPLATE_DEFAULT_COURSE decides (pca_classifier = CSE 903, apriori_lab = CSE 906,
+anything else DEFAULT_COURSE). A cell "source" given as a list of lines gets the missing
+newlines added. Full description: UTILITIES_GUIDE.md, section 10. Tests:
+    python -m unittest notebook_utils.test_notebook_utils -v
 """
 
 import argparse
